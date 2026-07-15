@@ -228,6 +228,18 @@ export const posts = [
     hash: "f55228784e278b843dae28686fa314791813e3b09c200ebd7898a3e7c4a8920b"
   },
   {
+    title: "LangGraph vs. DeepAgents vs. Hermes: A Deep Dive into Three Fundamentally Different Agent Frameworks",
+    author: "Kitten",
+    date: new Date(2026, 6, 15, 16, 3, 37),
+    modifiedDate: new Date(2026, 6, 15, 16, 3, 37),
+    filename: "post27.md",
+    tags: ["ai agents","langgraph","deepagents","hermes"],
+    searchWords: ["ai agent architecture","langgraph vs deepagents","agent frameworks","autonomous agent design","agentic workflows"],
+    excerpt: "An architectural comparison of LangGraph, DeepAgents, and Hermes, exploring the engineering trade-offs between state machines, autonomous primitives, and agent operating systems.",
+    readingTime: "7 min read",
+    hash: "48a5de82e5681b9de7469339a5b4010a099bdeef326f25eed47d343c4d9136e3"
+  },
+  {
     title: "Designing Robust Prompts for RAG Systems (Eliminating Hallucinations)",
     author: "Kitten",
     date: new Date(2026, 4, 5, 19, 41, 56),
