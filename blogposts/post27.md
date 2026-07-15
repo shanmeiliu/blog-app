@@ -222,14 +222,14 @@ The `interrupt()` primitive allows workflows like
 
 ```mermaid
 flowchart LR
+    A["LLM Decision"]
+    B["interrupt()"]
+    C["Human Review"]
+    D["Resume Execution"]
 
-A[LLM Decision]
-
---> B[interrupt()]
-
---> C[Human Review]
-
---> D[Resume Execution]
+    A --> B
+    B --> C
+    C --> D
 ```
 
 This pattern is extremely valuable for
