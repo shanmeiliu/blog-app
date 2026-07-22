@@ -523,22 +523,15 @@ Each delegated task receives
 
 ```mermaid
 flowchart TD
+    P[Parent Agent]
 
-Parent Agent
+    P --> A[Child Agent A]
+    P --> B[Child Agent B]
+    P --> C[Child Agent C]
 
---> Child A
-
-Parent Agent
-
---> Child B
-
-Parent Agent
-
---> Child C
-
-Child A --> Summary
-Child B --> Summary
-Child C --> Summary
+    A --> S[Summaries]
+    B --> S
+    C --> S
 ```
 
 Children cannot see parent conversations.
@@ -580,16 +573,16 @@ Detailed instructions load only when necessary.
 
 ```mermaid
 flowchart LR
+    A[Task Success]
+    B[Extract Experience]
+    C[Create Skill]
+    D[Future Task]
+    E[Load Skill]
 
-Task Success
-
---> Extract Experience
-
---> Create Skill
-
---> Future Task
-
---> Load Skill On Demand
+    A --> B
+    B --> C
+    C --> D
+    D --> E
 ```
 
 Even more interesting,
@@ -745,16 +738,16 @@ Create a feedback loop.
 
 ```mermaid
 flowchart LR
+    A[Task]
+    B[Success]
+    C[Extract Experience]
+    D[Update Knowledge]
+    E[Better Execution]
 
-Task
-
---> Success
-
---> Experience Extraction
-
---> Knowledge Update
-
---> Better Future Execution
+    A --> B
+    B --> C
+    C --> D
+    D --> E
 ```
 
 Successful executions become reusable expertise.
