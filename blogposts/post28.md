@@ -99,6 +99,20 @@ The runtime validates work before executing a batch: by default, at most eight t
 
 The HTTP server binds to loopback because authentication is not implemented. Its limits bound admitted work and tensor lifetimes; they do **not** guarantee a fixed operating-system RSS ceiling. The current response format is a project-specific early schema, not an assertion of compatibility with any external API.
 
+## Is tensor batching the right next step?
+
+Tensor batching is feasible in principle, but the mixed-length version is **not a drop-in change in the current implementation**. The Candle Qwen3 forward interface reviewed for this prototype does not expose the per-input padding mask needed to establish correct mixed-length padded behavior. A correct implementation would need a suitable backend interface or changes to the model path, followed by comparison against independent unpadded inference. Equal-length batches or length bucketing could narrow the problem, but neither has been implemented or benchmarked here.
+
+GPU acceleration is a separate option, and it may provide a better return than optimizing CPU batching for some workloads. This prototype has only measured CPU F32 execution; it has not established whether its Qwen3 path runs correctly on Apple Metal, how much memory that path would need, or whether it would improve end-to-end latency or throughput. Those are experiments to run, not conclusions to assume from the existence of a GPU.
+
+| Direction | Potential benefit | What still needs evidence |
+| --- | --- | --- |
+| Keep sequential CPU inference | Portable baseline on machines without an available or supported GPU; predictable per-input semantics | Better measurements on representative workloads and hardware |
+| Add CPU tensor batching | May improve throughput for suitable workloads | Correct masks and pooling, numerical agreement, memory, latency, and measured throughput |
+| Investigate GPU inference | May accelerate suitable model workloads | Backend and model support, correctness, memory, setup cost, and comparable end-to-end benchmarks |
+
+The CPU path has practical value when a GPU is unavailable, unsupported, shared with another workload, or not worth the setup and memory tradeoff for a small deployment. It is not automatically the best choice when a suitable GPU is available. My next step would be to check the actual model and backend support, then run a small, reproducible CPU-versus-GPU experiment alongside a batching feasibility prototype. The results should drive the implementation decision.
+
 ## What I would build next
 
 The next useful optimization is not necessarily the one that makes a microbenchmark look best. I would investigate:
