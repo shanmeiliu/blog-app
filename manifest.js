@@ -231,13 +231,13 @@ export const posts = [
     title: "LangGraph vs. DeepAgents vs. Hermes: A Deep Dive into Three Fundamentally Different Agent Frameworks",
     author: "Kitten",
     date: new Date(2026, 6, 15, 16, 3, 37),
-    modifiedDate: new Date(2026, 6, 15, 16, 3, 37),
+    modifiedDate: new Date(2026, 11, 13, 20, 27, 41),
     filename: "post27.md",
     tags: ["ai agents","langgraph","deepagents","hermes"],
-    searchWords: ["ai agent architecture","langgraph vs deepagents","agent frameworks","autonomous agent design","agentic workflows"],
-    excerpt: "An architectural comparison of LangGraph, DeepAgents, and Hermes, exploring the engineering trade-offs between state machines, autonomous primitives, and agent operating systems.",
+    searchWords: ["ai agent architecture","langgraph vs deepagents","agent frameworks","agent memory","agent orchestration"],
+    excerpt: "Compare LangGraph, DeepAgents, and Hermes through their execution models, memory, orchestration, and engineering trade-offs.",
     readingTime: "7 min read",
-    hash: "48a5de82e5681b9de7469339a5b4010a099bdeef326f25eed47d343c4d9136e3"
+    hash: "562143bdab8c34ad53d3f790130288137e34a6cdb4b84efbbc6d92d501cf789e"
   },
   {
     title: "Designing Robust Prompts for RAG Systems (Eliminating Hallucinations)",
@@ -322,5 +322,17 @@ export const posts = [
     excerpt: "Explore the critical risks of lock loss during Redis master-slave failover and evaluate robust alternatives like Redlock and Zookeeper for distributed locking.",
     readingTime: "2 min read",
     hash: "6e02b0fa24612ee1579c8f24750da0653c97689e4513d93b3a1ef8629941971c"
+  },
+  {
+    title: "Building WeightForge: Local Embedding Inference in Rust, from Numerical Correctness to Bounded Concurrency",
+    author: "Kitten",
+    date: new Date(2026, 11, 13, 20, 33, 33),
+    modifiedDate: new Date(2026, 11, 13, 20, 33, 33),
+    filename: "post28.md",
+    tags: ["local inference","embeddings","rust","performance","rag"],
+    searchWords: ["qwen3 embedding runtime","rust candle inference","embedding memory profiling","bounded inference concurrency","local rag embeddings"],
+    excerpt: "A technical case study in building a Rust embedding runtime, validating model outputs, profiling memory, and bounding inference concurrency.",
+    readingTime: "8 min read",
+    hash: "d6c3e8ed6e9b2d3cfd6a32f9fc2367b7e9357a0f8fdbf6e32ff8af89e889615c"
   }
 ];

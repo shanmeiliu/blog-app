@@ -122,14 +122,27 @@ This project includes a script to automatically generate `manifest.ts` from mark
 
 #### ⚙️ Environment Configurable
 
-Supports `.env` configuration:
+Choose a provider in `blog/.env` (commands run from the parent `nextjs` directory). Never commit this file. API billing is separate from most ChatGPT subscriptions; eligible plans may have API credits.
 
 ```env
-OPENAI_API_KEY=your_api_key
-OPENAI_API_URL=https://api.openai.com/v1/chat/completions
+LLM_PROVIDER=openai
+OPENAI_API_KEY=your_openai_api_key
 OPENAI_MODEL=gpt-4o-mini
 DEFAULT_BLOG_AUTHOR=Kitten
 ```
+
+For a private OpenAI-compatible endpoint:
+
+```env
+LLM_PROVIDER=private
+PRIVATE_LLM_API_URL=https://your-server/v1/chat/completions
+PRIVATE_LLM_MODEL=your-model
+PRIVATE_LLM_API_KEY=your_private_key
+```
+
+The private key may be omitted for a local endpoint without authentication. With `LLM_PROVIDER` unset, the existing `OPENAI_API_URL`, `OPENAI_MODEL`, and `OPENAI_API_KEY` settings continue to work. The private provider accepts them as fallbacks. Explicit `openai` always calls OpenAI, regardless of the old custom URL; set `OPENAI_API_KEY` to an OpenAI key first. Both providers must support the Chat Completions format. Switching does not regenerate metadata for unchanged posts.
+
+From `~/Documents/nextjs`, test the provider with `npx ts-node blog/scripts/testLLM.ts`. The test does not print your API key.
 
 ---
 

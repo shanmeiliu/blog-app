@@ -3,6 +3,7 @@ import path from "path";
 import axios from "axios";
 import dotenv from "dotenv";
 import crypto from "crypto";
+import { requestLlm } from "./llm";
 
 dotenv.config({
   path: path.join(process.cwd(), "blog/.env"),
@@ -13,15 +14,6 @@ const POSTS_DIR = path.join(BLOG_ROOT, "blogposts");
 const OUTPUT_FILE = path.join(BLOG_ROOT, "manifest.ts");
 
 const DEFAULT_AUTHOR = process.env.DEFAULT_BLOG_AUTHOR || "Kitten";
-const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
-const OPENAI_URL =
-  process.env.OPENAI_API_URL || "https://api.openai.com/v1/chat/completions";
-const OPENAI_MODEL = process.env.OPENAI_MODEL || "gpt-4o-mini";
-
-if (!OPENAI_API_KEY) {
-  throw new Error("Missing OPENAI_API_KEY in .env");
-}
-
 interface ExistingBlogPost {
   title: string;
   author: string;
@@ -198,21 +190,8 @@ async function generateMetadata(content: string): Promise<{
   searchWords: string[];
   excerpt: string;
 }> {
-  if (!OPENAI_API_KEY) {
-    console.warn("⚠️ Missing OPENAI_API_KEY. Using fallback metadata.");
-    return {
-      tags: ["uncategorized"],
-      searchWords: [],
-      excerpt: "",
-    };
-  }
-
   try {
-    const response = await axios.post(
-      OPENAI_URL,
-      {
-        model: OPENAI_MODEL,
-        messages: [
+    const text = await requestLlm([
           {
             role: "system",
             content: "You generate structured metadata for blog posts.",
@@ -243,22 +222,7 @@ Rules:
 Blog post content:
 ${content.slice(0, 4000)}`,
           },
-        ],
-        temperature: 0.4,
-      },
-      {
-        headers: {
-          Authorization: `Bearer ${OPENAI_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-      }
-    );
-
-    const text = response.data?.choices?.[0]?.message?.content;
-
-    if (typeof text !== "string" || text.trim() === "") {
-      throw new Error("Empty AI response content");
-    }
+        ], 0.4);
 
     const parsed = JSON.parse(cleanAiJsonResponse(text));
 
@@ -272,11 +236,11 @@ ${content.slice(0, 4000)}`,
 
     if (axios.isAxiosError(error)) {
       if (error.response) {
-        console.error("OpenAI API Error:");
+        console.error("LLM API error:");
         console.error("Status:", error.response.status);
-        console.error("Data:", JSON.stringify(error.response.data, null, 2));
+        console.error("Request failed; check the selected provider settings.");
       } else if (error.request) {
-        console.error("No response received from OpenAI:", error.request);
+        console.error("No response received from the selected provider.");
       } else {
         console.error("Axios error message:", error.message);
       }
