@@ -334,5 +334,17 @@ export const posts = [
     excerpt: "A technical case study in building a Rust embedding runtime, validating model outputs, profiling memory, and assessing batching and GPU tradeoffs.",
     readingTime: "13 min read",
     hash: "209d6edc0ff1ea16d394dd2aa89257ffd835b5025005322b1ceb0782a1fb9923"
+  },
+  {
+    title: "A Week of Wrong Diagnoses: Debugging Remote Desktop Access from a Black Screen to a 6% Radio Failure Rate",
+    author: "Kitten",
+    date: new Date(2026, 11, 14, 17, 4, 54),
+    modifiedDate: new Date(2026, 11, 14, 17, 4, 54),
+    filename: "post29.md",
+    tags: ["remote desktop","linux","network troubleshooting","rdp","wifi"],
+    searchWords: ["gnome remote login","freerdp redirect","wireless packet loss","rdp latency","network diagnostics","wifi transmission failures"],
+    excerpt: "A remote-desktop debugging case study traces black screens and lag through RDP redirects, encoder diagnostics, and wireless transmission failures.",
+    readingTime: "22 min read",
+    hash: "5847ba89dce962c489df12e5a972c83adc158aa7964f3d8d1a7e19c59d2381f1"
   }
 ];
