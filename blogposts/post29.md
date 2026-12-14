@@ -8,7 +8,18 @@ This is a record of the whole arc, because the wrong turns were more instructive
 
 Specifics are tied to GNOME's remote desktop stack, FreeRDP, and Linux Wi-Fi drivers. The diagnostic failure modes are not.
 
-## Day 1: proving the service healthy before blaming it
+> **The short version:** a locked desktop and an RDP redirect caused the first connection failures. Once the session worked, a long search for the cause of the lag eventually led to the office workstation’s Wi-Fi transmit counters. The fixes were different because the failures were different.
+
+### A map of the investigation
+
+1. **Get a session:** distinguish Desktop Sharing from Remote Login, then follow the redirect and authentication evidence.
+2. **Investigate the lag:** separate the process that serves login from the one that encodes the desktop.
+3. **Find the failing link:** look beyond clean ping results to wireless transmit failures and the effect of loss on a continuous stream.
+4. **Choose remedies:** use smaller frames and resilient terminal access while addressing the physical link.
+
+The diagrams below summarize the path and the handover; the detailed logs and measurements remain in the sections where they mattered.
+
+## The first failure: what the connection had already proved
 
 The first attempt from home failed with a generic client error at the step labelled "Configuring remote session". That is the least informative possible failure: it could be network, TLS, authentication, or the session itself.
 
@@ -18,7 +29,7 @@ Rather than guess, the useful move was to establish how far the connection actua
 - **TLS 1.2 negotiated**, with the server's certificate fingerprint matching what had been recorded by hand at the desk.
 - **The server demands CredSSP/NLA**: it refuses plain RDP and refuses TLS-only, answering `HYBRID_REQUIRED_BY_SERVER`.
 
-That last point is the valuable one. A server that actively refuses weaker authentication modes is a server whose listener, TLS stack and security negotiation all work. The failure had to be *after* authentication, which eliminated most of the candidate space without touching the machine.
+That last point narrowed the search. A server that actively refuses weaker authentication modes has a reachable listener, a working TLS handshake, and security negotiation responding. It does not by itself prove that credentials were accepted or that session creation succeeded; those required later evidence from the journal.
 
 The journal, read the following day, named it exactly:
 
@@ -26,11 +37,11 @@ The journal, read the following day, named it exactly:
 Failed to start remote desktop session: Session creation inhibited
 ```
 
-**GNOME's Desktop Sharing refuses to start a session while the screen is locked.** The office machine had been logged in since morning with a five-minute idle lock. Everything else — tunnel, firewall, certificate, credentials — had worked on the first try.
+**GNOME's Desktop Sharing refuses to start a session while the screen is locked.** The office machine had been logged in since morning with a five-minute idle lock. The journal pointed to session creation as the immediate failure; the connection and security checks had already narrowed the earlier layers.
 
 Two useful practices came out of that day. First, **pin the certificate** in the client rather than accepting it interactively, so a wrong certificate is refused outright instead of producing a prompt you will click through at 6am. Second, verifying a service's security negotiation from outside is a cheap way to bound a vague failure: it tells you which layers are provably fine.
 
-## Day 2: choosing the sharing mode, which is a security decision
+## Desktop Sharing or Remote Login? A security decision
 
 The locked-screen failure is not a bug to work around. It exposes a real mismatch between what Desktop Sharing does and what I needed.
 
@@ -55,13 +66,29 @@ Switching modes carried three consequences worth knowing in advance:
 
 **The practice worth keeping:** when a service refuses to do what you want, check whether you are using the wrong mode before you start working around the refusal. And check the version floor for the feature you are relying on *before* the migration, not after it misbehaves.
 
-## Day 3: the black screen
+## The black screen after authentication
 
 Remote Login connected further and failed differently. The certificate was accepted, the password was accepted, and then: black screen, session dropped.
 
 Two plausible causes, indistinguishable from the client: a known incompatibility between the Mac RDP client and GNOME's server, or a session starting under Wayland and failing to render. Guessing between them was pointless, which is what finally motivated getting SSH access (see below).
 
-The journal settled it in one pass. Over two seconds:
+The journal settled it in one pass. The important distinction is that the first daemon hands the connection over to a second session:
+
+```mermaid
+sequenceDiagram
+    participant Client as Mac RDP client
+    participant System as System daemon
+    participant GDM as Headless GDM session
+    participant Handover as Handover daemon
+    Client->>System: Connect and authenticate
+    System->>GDM: Start login session
+    GDM->>Handover: Start session RDP server
+    System-->>Client: Redirect to session
+    Client->>Handover: Reconnect and authenticate
+    Handover-->>Client: Second authentication rejected
+```
+
+Over two seconds, the journal showed:
 
 1. The system daemon accepted the Remote Login credentials.
 2. GDM started a fresh headless login screen, logging that it had **no seat assigned**.
@@ -74,7 +101,7 @@ The server then logged `ERRINFO_LOGOFF_BY_USER` — the handover working as desi
 
 So nothing on the server was broken. The Mac client could not re-authenticate across the redirect; it mangled the NTLM MIC on the second connection.
 
-The fix came from asking what the server itself uses. GNOME's stack does not implement RDP — it links **FreeRDP**. A FreeRDP client therefore handles the server's own redirect by construction. It reached the login screen on the first attempt. (On macOS the binary to run is `sdl-freerdp`; the `xfreerdp` variant needs XQuartz.)
+The fix came from asking what the server itself uses. GNOME's stack does not implement RDP — it links **FreeRDP**. Using a FreeRDP client was a useful compatibility test, because the server uses the same library family. In this setup, it handled the redirect and reached the login screen on the first attempt. (On macOS the binary to run is `sdl-freerdp`; the `xfreerdp` variant needs XQuartz.)
 
 **The lesson:** when a server redirects you and the client fails after the hop, suspect the client's handling of the hop, not the destination. And when a server is built on a client library you can also run, running it eliminates a whole class of compatibility question for free.
 
@@ -124,7 +151,7 @@ The client side contains a trap I nearly walked into:
 ssh-keygen -t ed25519 -C home-mac -f ~/.ssh/id_ed25519_mh_office
 ```
 
-**The `-f` is not optional.** Plain `ssh-keygen -t ed25519` writes to `~/.ssh/id_ed25519`, which already existed on this Mac and was in use elsewhere. The overwrite prompt is a single `y` away from destroying a key you still need, with no recovery. Always give new keys a dedicated filename, and let `~/.ssh/config` map host to key so you never type it again.
+**A dedicated filename mattered here.** Without `-f`, `ssh-keygen` prompts for a path and offers `~/.ssh/id_ed25519` as its default, which was already in use on this Mac. Accepting the default and confirming an overwrite could destroy a key I still needed. A dedicated filename and a host-specific `~/.ssh/config` entry avoid that collision; check that the chosen filename is unused before generating a key.
 
 ## Making it readable
 
@@ -235,7 +262,7 @@ The reliable check targets the handover daemon, and needs no privilege, because 
 ls -l /proc/$(pgrep -u "$USER" -f 'gnome-remote-desktop-daemon --handover')/fd | grep dri
 ```
 
-Ten open handles on the render node. **Hardware H.264 had been working the whole time.**
+Ten open handles on the render node showed that the handover process had GPU-device access. Together with the earlier H.264 capability and session evidence, this supported the hardware-encoding diagnosis for the observed session. Open handles alone do not identify which codec is actively encoding, and the evidence does not establish that hardware H.264 was active in every earlier session.
 
 That reframes everything above. The `render` group change was harmless but beside the point: the process touching the GPU runs as the human user, who already had access through the ACL. The multiples-of-16 claim remains **unproven** — encode was confirmed only after switching to a conforming size, and I never took a reading at a non-conforming one. I recorded it as a sensible precaution rather than banking the win, which is the honest way to leave a hypothesis that merely survived rather than passed.
 
@@ -273,6 +300,8 @@ A repeater does halve available airtime, a real cost — overwhelmingly outweigh
 **UDP was not being throttled.** A building network quietly deprioritising UDP would have explained much. Twenty DNS queries over UDP against twenty over TCP: zero failures each, 28 ms versus 26 ms.
 
 **BBR did not help.** The server's TCP used CUBIC, which collapses its send window on every loss; BBR copes better with random loss and was already in the kernel. Switching it raised the send window from 3 packets to 18 and the session was measurably different — but felt no better, with roughly 7% of data still being retransmitted. Reverted.
+
+> **Investigation checkpoint:** the session was now usable and the encoder investigation had shifted attention to the network. The next mistake was not collecting a bad number; it was asking that number to answer a different question.
 
 ## The bandwidth fallacy
 
@@ -347,6 +376,8 @@ Continuous monitoring showed what snapshots missed. Over 45 minutes at one sampl
 
 One asymmetry I never resolved: pings to the internet lost nothing while pings through the tunnel lost around 10%, over the same radio. Mesh VPNs handle ICMP in userspace and may deprioritise it under load, so that figure probably overstates what the data stream saw. Recorded as unresolved rather than built upon.
 
+The counters changed the direction of the investigation: they pointed to loss on the workstation’s transmit side, where the desktop frames originate. The next question was whether the transport could tolerate that loss more gracefully.
+
 ## Why the protocol could not degrade gracefully
 
 If the problem is loss and the payload is video, the instinct is to stop demanding perfect delivery. RDP does define a UDP transport with reliable and lossy variants, so this is not a fantasy. Three independent blockers, all verified in source:
@@ -387,7 +418,7 @@ When a helper script is itself the instrument, test it on the platform it will r
 
 ## What the evidence supports
 
-The remote desktop was never the problem. Codec, encoder, surface geometry, congestion control, repeater, client options — all working as designed, and I can say so from measurements rather than assumption. One radio was failing 6.3% of its transmissions, in the direction carrying the image, with an empty Ethernet port beside it.
+There were several separate obstacles to getting a usable session, including the sharing mode and client redirect handling. For the remaining responsiveness problem, the strongest evidence pointed to the office wireless transmit path rather than the encoder or available bandwidth. One radio was failing 6.3% of its transmissions, in the direction carrying the image, with an empty Ethernet port beside it.
 
 Four failure modes recurred, and they are the transferable part:
 
