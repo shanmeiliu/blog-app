@@ -327,12 +327,12 @@ export const posts = [
     title: "Building WeightForge: Local Embedding Inference in Rust, from Numerical Correctness to Bounded Concurrency",
     author: "Kitten",
     date: new Date(2026, 11, 13, 20, 33, 33),
-    modifiedDate: new Date(2026, 11, 13, 21, 23, 12),
+    modifiedDate: new Date(2026, 11, 14, 9, 33, 11),
     filename: "post28.md",
     tags: ["local inference","embeddings","rust","performance","rag"],
     searchWords: ["qwen3 embedding runtime","rust candle inference","embedding memory profiling","bounded inference concurrency","cpu gpu batching"],
     excerpt: "A technical case study in building a Rust embedding runtime, validating model outputs, profiling memory, and assessing batching and GPU tradeoffs.",
-    readingTime: "9 min read",
-    hash: "ef4ea7dd0cae2dae3057e177011584a39d73654e7296aff4c103a49ac8256e96"
+    readingTime: "13 min read",
+    hash: "209d6edc0ff1ea16d394dd2aa89257ffd835b5025005322b1ceb0782a1fb9923"
   }
 ];

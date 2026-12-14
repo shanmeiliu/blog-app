@@ -4,7 +4,7 @@ A local embedding endpoint looks deceptively simple: accept text, run a model, r
 
 WeightForge is my exploration of those problems: a native Rust CLI and HTTP service for running an open-weight embedding model locally. Its first implementation runs **Qwen3-Embedding-0.6B** on CPU using Candle. Python and PyTorch are used for development-time reference checks, not for production inference.
 
-This post describes the current local prototype and measurements from my own machine. It is not a claim that the runtime is production-proven or faster than established inference engines. The implementation and benchmark artifacts discussed here were local, uncommitted work at the time of writing.
+This post describes the local prototype and measurements from my own machine, including a later CPU-batching and Apple Metal experiment. It is not a claim that the runtime is production-proven or faster than established inference engines. The implementation and benchmark artifacts discussed here were local, uncommitted work at the time of writing.
 
 ## What I wanted to learn
 
@@ -79,11 +79,11 @@ The distinction between memory metrics matters on macOS. The profiling report tr
 
 The embedding endpoint accepts either one string or an array. For an array, it validates the inputs and returns vectors in the original order. But the current implementation is **sequential batching**: each input receives its own unpadded forward pass.
 
-Why not simply pad the inputs and stack them into a tensor? In the Candle Qwen3 interface used here, the forward path did not expose a per-input padding mask. Equal tensor shapes are not enough to prove that mixed-length padded inputs receive the correct attention and pooling behavior. Rather than claim a fast batch path without validating those semantics, I kept each sequence independent.
+Why not simply pad the inputs and stack them into a tensor? In the Candle Qwen3 interface used here, the forward path did not expose a per-input padding mask. Equal tensor shapes are not enough to prove that mixed-length padded inputs receive the correct attention and pooling behavior. The production path therefore keeps each sequence independent. A later experiment tested a narrower right-padding case, discussed below.
 
 In a small local HTTP benchmark with 32-token inputs, one-item requests achieved **6.677 texts/s**, while eight-item sequential batches achieved **6.303 texts/s**. The eight-item median request latency was about **1.27 seconds**, versus **147 ms** for one item. These samples include local HTTP and client-side overhead; they show no consistent throughput gain from sequential batching in this setup. They should not be extrapolated to true tensor batching.
 
-The result is still useful: callers get an ordered multi-input operation, while the implementation retains simple per-input correctness. Faster tensor-level batching remains future work, contingent on a correct masking strategy and fresh measurements.
+The result is still useful: callers get an ordered multi-input operation, while the implementation retains simple per-input correctness. The production service still uses sequential batching. The tensor and Metal prototypes below were measured separately and have not been promoted to the CLI or HTTP service.
 
 ## Bounded concurrency and overload
 
@@ -99,28 +99,54 @@ The runtime validates work before executing a batch: by default, at most eight t
 
 The HTTP server binds to loopback because authentication is not implemented. Its limits bound admitted work and tensor lifetimes; they do **not** guarantee a fixed operating-system RSS ceiling. The current response format is a project-specific early schema, not an assertion of compatibility with any external API.
 
-## Is tensor batching the right next step?
+## Comparing CPU tensor batching with Apple Metal
 
-Tensor batching is feasible in principle, but the mixed-length version is **not a drop-in change in the current implementation**. The Candle Qwen3 forward interface reviewed for this prototype does not expose the per-input padding mask needed to establish correct mixed-length padded behavior. A correct implementation would need a suitable backend interface or changes to the model path, followed by comparison against independent unpadded inference. Equal-length batches or length bucketing could narrow the problem, but neither has been implemented or benchmarked here.
+The next investigation asked a practical question: should I invest in CPU tensor batching, or would an optional GPU path offer more value? I implemented experimental paths and measured both rather than assuming that larger batches or GPU execution would help.
 
-GPU acceleration is a separate option, and it may provide a better return than optimizing CPU batching for some workloads. This prototype has only measured CPU F32 execution; it has not established whether its Qwen3 path runs correctly on Apple Metal, how much memory that path would need, or whether it would improve end-to-end latency or throughput. Those are experiments to run, not conclusions to assume from the existence of a GPU.
+The comparison used an **Apple M3 with a 10-core GPU and 16 GiB unified memory**, macOS 26.6.1, Candle 0.11.0, and the same pinned Qwen3 model in F32. CPU and GPU ran in separate processes using the same Metal-capable release executable. Each case had one warm-up and six timed samples. Timings include tokenization, fresh inference caches, forward passes, pooling, output transfer, and normalization; loading was excluded. Device work was synchronized before timing ended.
 
-| Direction | Potential benefit | What still needs evidence |
-| --- | --- | --- |
-| Keep sequential CPU inference | Portable baseline on machines without an available or supported GPU; predictable per-input semantics | Better measurements on representative workloads and hardware |
-| Add CPU tensor batching | May improve throughput for suitable workloads | Correct masks and pooling, numerical agreement, memory, latency, and measured throughput |
-| Investigate GPU inference | May accelerate suitable model workloads | Backend and model support, correctness, memory, setup cost, and comparable end-to-end benchmarks |
+The inputs were synthetic, and background activity, thermals, and filesystem cache were not controlled. Six samples are enough to identify large differences in this experiment, but not to establish production tail latency. These are native inference measurements, not HTTP throughput measurements.
 
-The CPU path has practical value when a GPU is unavailable, unsupported, shared with another workload, or not worth the setup and memory tradeoff for a small deployment. It is not automatically the best choice when a suitable GPU is available. My next step would be to check the actual model and backend support, then run a small, reproducible CPU-versus-GPU experiment alongside a batching feasibility prototype. The results should drive the implementation decision.
+| Inputs | CPU sequential | CPU tensor | Metal sequential |
+| --- | ---: | ---: | ---: |
+| 8 × 32 tokens | 1,184 ms | 755 ms | 278 ms |
+| 2 × 512 tokens | 3,690 ms | 3,600 ms | 853 ms |
+| 8 mixed-length texts | 4,209 ms | 14,390 ms | 1,025 ms |
 
-## What I would build next
+Values are median time per complete operation; each row uses the same inputs across strategies. The mixed inputs contained **1,049 real tokens**, but right padding to the longest sequence expanded the tensor to **4,096 positions**. The CPU tensor result was therefore correct in the tested case yet approximately **3.4 times slower** than sequential CPU execution. Exact-length bucketing avoided padding and took **4,129 ms** median, a small difference from sequential execution that six samples cannot establish as a general improvement.
 
-The next useful optimization is not necessarily the one that makes a microbenchmark look best. I would investigate:
+For eight equal-length short inputs, CPU tensor batching reduced median operation latency by about **36%**. At two 512-token inputs, its advantage was much smaller. Sequential Metal, meanwhile, was approximately **4.1–5.5 times faster than sequential CPU** across the measured case medians on this machine. That GPU path ran **one unpadded sequence per forward**; its gain did not come from GPU tensor batching.
 
-- **Correct tensor batching:** establish masking and pooling semantics for mixed-length inputs, then compare outputs with independent unpadded runs.
-- **Precision and memory:** explore lower-precision storage or quantization, with a separate numerical and retrieval-quality evaluation.
-- **Representative workloads:** benchmark actual length distributions and report throughput, latency, memory, and rejection rates separately.
-- **End-to-end retrieval:** evaluate how the embeddings behave in a RAG pipeline, rather than treating vector agreement alone as proof of search quality.
-- **Operational behavior:** characterize cancellation, startup, and resource contention under longer-running workloads.
+## Why restricted right padding can work here
 
-WeightForge has made the boundary between model correctness and service engineering much more concrete for me. A useful local inference system is not just a forward pass: it is a set of explicit contracts around numerical behavior, resource ownership, workload limits, and evidence for the tradeoffs chosen.
+The initial design conservatively avoided padded batches because the pinned Qwen3 interface does not expose a per-input padding mask. The later experiment refined that conclusion for a narrower case.
+
+Qwen3 uses causal attention. When a sequence is **strictly right-padded**, padding positions lie in the causal future of every real token. A real token therefore cannot attend to those trailing positions. With offset zero, unchanged token positions, and pooling at each row’s original final position, the probe produced outputs that matched independent unpadded runs under the checks described below.
+
+That argument is specific to the tested causal embedding path. It does not establish correctness for left padding, bidirectional models, arbitrary attention masks, pooling padded positions, or continuing an incremental cache. Left padding would put pad tokens before real tokens and shift their positions. Correctness also does not eliminate the cost of computing padded positions.
+
+The probe additionally tested **exact-length buckets**: group inputs by token count, run a tensor forward for each group, then scatter vectors back into their original order. This avoids padding but yields little batching when most input lengths are unique. Before any production tensor path, admission control also needs to account for allocated padded positions and concurrent activation memory, not just the sum of real tokens.
+
+## A Metal batching blocker and its implications
+
+The pinned Candle Qwen3 standard-attention path has a causal-mask shape problem for batches larger than one on Metal: the mask data is constructed for one batch element but given a shape containing the batch dimension. The experimental CPU fused path bypasses that builder; the Metal path uses it. The issue is tracked in [Candle issue #3582](https://github.com/huggingface/candle/issues/3582).
+
+For this reason, the GPU experiment deliberately used sequential single-sequence forwards. It did not fork the transformer or introduce an unverified workaround. Metal tensor batching remains blocked until a suitable upstream fix or dependency upgrade is evaluated and tested against mask-shape, per-row, and numerical regressions.
+
+The CPU path still matters: it runs without relying on a supported or available GPU and remains the production fallback. The measured Metal result makes it the more promising **optional** path on this M3; it does not establish the best choice for other machines or workloads.
+
+## Correctness, startup, and memory tradeoffs
+
+Every measured strategy was checked against thirteen saved, trusted Transformers reference vectors. The checks included exact token IDs and ordering, 1,024 dimensions, normalization, and the existing tolerances of maximum component error `1e-4` and cosine agreement `0.99999`. The worst observed component error was approximately **1.04 × 10⁻⁶ on CPU** and **4.28 × 10⁻⁷ on Metal**. These are finite-case checks against reference vectors, not proof of universal equivalence. A fresh Transformers verification also ran for the original eight reference texts after the loader changes; the tensor and GPU comparisons used the saved thirteen-case reference.
+
+Warm inference is only part of the cost. One observed model initialization and load took **1.694 seconds on CPU** and **5.458 seconds on Metal**, including device initialization and weight transfer. Those are single observations, not cold-start distributions. They do not establish a speedup for loading a model to embed one short text; persistent model reuse is important to evaluate.
+
+Loading peak physical footprint was **3.039 GiB on CPU** versus **3.608 GiB on Metal** in the comparison. Apple unified memory does not mean transfers or GPU buffers are free. The CPU suite’s overall peak included a large right-padded tensor workload, so it should not be compared with the Metal suite as though both represented equivalent sequential workloads. Longer-running Metal buffer retention and concurrent GPU workloads remain unmeasured.
+
+## What the evidence supports
+
+The current production CLI and HTTP service still use bounded, sequential CPU inference. The experiments support investigating an **explicitly selected, optional Metal backend** first on this hardware, while preserving the CPU-only build and fallback. Before promotion, the GPU path needs HTTP admission, cancellation, shutdown, device-failure behavior, and longer memory-stability testing. The existing CPU concurrency policy should not automatically be assumed suitable for GPU execution.
+
+For CPU-only deployments, exact-length grouping is a plausible follow-up for short, sufficiently uniform inputs. Strongly uneven right-padded batches performed poorly in this test, so correctness alone is not a reason to make them the default. Metal tensor batching should be reconsidered only after the causal-mask issue is resolved and the fixed path is validated and compared with the already faster Metal sequential baseline.
+
+The main lesson is that “batching” and “GPU” are not performance guarantees. The outcome depends on padding, input lengths, backend behavior, startup, memory, and the workload being served. A local inference runtime needs explicit correctness and resource contracts as well as a benchmark that makes those tradeoffs visible.
