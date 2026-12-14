@@ -1,4 +1,4 @@
-# A Week of Wrong Diagnoses: Debugging Remote Desktop Access from a Locked Screen to a 6% Radio Failure Rate
+# Finding the Signal: A Remote Desktop Debugging Story
 
 Setting up remote access to a Linux workstation sounds like an afternoon's work. Install the VPN, enable desktop sharing, connect, done. It took a week, and almost none of that went on configuration. It went on diagnosis, and most of my diagnoses were wrong.
 
