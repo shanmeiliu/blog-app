@@ -349,15 +349,15 @@ export const posts: BlogPost[] = [
     hash: "209d6edc0ff1ea16d394dd2aa89257ffd835b5025005322b1ceb0782a1fb9923"
   },
   {
-    title: "A Week of Wrong Diagnoses: Debugging Remote Desktop Access from a Black Screen to a 6% Radio Failure Rate",
+    title: "A Week of Wrong Diagnoses: Debugging Remote Desktop Access from a Locked Screen to a 6% Radio Failure Rate",
     author: "Kitten",
     date: new Date(2026, 11, 14, 17, 4, 54),
-    modifiedDate: new Date(2026, 11, 14, 17, 4, 54),
+    modifiedDate: new Date(2026, 11, 14, 17, 26, 11),
     filename: "post29.md",
     tags: ["remote desktop","linux","network troubleshooting","rdp","wifi"],
     searchWords: ["gnome remote login","freerdp redirect","wireless packet loss","rdp latency","network diagnostics","wifi transmission failures"],
-    excerpt: "A remote-desktop debugging case study traces black screens and lag through RDP redirects, encoder diagnostics, and wireless transmission failures.",
-    readingTime: "22 min read",
-    hash: "5847ba89dce962c489df12e5a972c83adc158aa7964f3d8d1a7e19c59d2381f1"
+    excerpt: "A remote-desktop debugging case study traces login failures and lag through RDP redirects, encoder diagnostics, and wireless transmission failures.",
+    readingTime: "25 min read",
+    hash: "4b51348f11b04c9ddd59cb995b24a18da4dd4512dfb13ac635421f8a72b0b7b1"
   }
 ];
