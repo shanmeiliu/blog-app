@@ -734,8 +734,20 @@ function initReadingSettings() {
   panel.querySelector<HTMLButtonElement>('.reading-reset')!.addEventListener('click', () => { settings = { ...defaults }; apply(); });
   const catToggle = panel.querySelector<HTMLButtonElement>('.cat-toggle')!;
   let catSceneTimer = 0;
+  let catSceneRequest = 0;
+  const loadSceneImage = (name: string) => new Promise<void>((resolve, reject) => {
+    const image = new Image();
+    const timeout = window.setTimeout(() => { image.onload = null; image.onerror = null; reject(new Error('Image timed out')); }, 12000);
+    image.onload = () => {
+      const decoded = typeof image.decode === 'function' ? image.decode() : Promise.resolve();
+      decoded.then(() => { window.clearTimeout(timeout); resolve(); }, error => { window.clearTimeout(timeout); reject(error); });
+    };
+    image.onerror = () => { window.clearTimeout(timeout); reject(new Error('Image failed to load')); };
+    image.src = new URL(`./images/${name}`, import.meta.url).href;
+  });
   const updateCatButton = () => { catToggle.textContent = catEnabled ? 'Kill the cat' : 'Bring the cat back'; };
-  catToggle.addEventListener('click', () => {
+  catToggle.addEventListener('click', async () => {
+    const request = ++catSceneRequest;
     catEnabled = !catEnabled;
     try { localStorage.setItem('blog-cat-disabled', String(!catEnabled)); } catch { /* The choice still applies on this page. */ }
     document.querySelector('.cursor-cat')?.remove();
@@ -744,11 +756,31 @@ function initReadingSettings() {
     (panel.querySelector('summary') as HTMLElement).focus();
     document.querySelector('.cat-scene')?.remove();
     document.querySelector('.cat-crying-head')?.remove();
+    document.querySelector('.cat-scene-status')?.remove();
     window.clearTimeout(catSceneTimer);
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       if (catEnabled) initCursorCat();
       return;
     }
+    const status = document.createElement('div');
+    status.className = 'cat-scene-status';
+    status.setAttribute('role', 'status');
+    status.textContent = 'Getting the scene ready…';
+    document.body.appendChild(status);
+    const assets = catEnabled
+      ? ['wolf-angel.png', 'cat-lying.png', 'cat-crying-full.png', 'cat-happy-full.png']
+      : ['orange-cursor-cat.png', 'wolf-farewell.png', 'cat-crying-full.png', 'cat-turn-side.png', 'cat-turn-back.png', 'cat-lying.png'];
+    try {
+      await Promise.all(assets.map(loadSceneImage));
+    } catch {
+      if (request !== catSceneRequest) return;
+      status.textContent = 'The scene could not load. Your choice is saved.';
+      catSceneTimer = window.setTimeout(() => status.remove(), 4000);
+      if (catEnabled) initCursorCat();
+      return;
+    }
+    if (request !== catSceneRequest) return;
+    status.remove();
     const scene = document.createElement('div');
     scene.className = `cat-scene ${catEnabled ? 'cat-scene-revive' : 'cat-scene-farewell'}`;
     scene.setAttribute('aria-hidden', 'true');
@@ -760,7 +792,6 @@ function initReadingSettings() {
     };
     if (catEnabled) showScene();
     else {
-      ['cat-turn-side.png', 'cat-turn-back.png', 'cat-lying.png'].forEach(name => { const image = new Image(); image.src = new URL(`./images/${name}`, import.meta.url).href; });
       const cryingHead = document.createElement('div');
       cryingHead.className = 'cat-crying-head';
       cryingHead.setAttribute('aria-hidden', 'true');

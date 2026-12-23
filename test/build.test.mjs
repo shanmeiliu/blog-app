@@ -51,7 +51,7 @@ test("static pages contain article HTML, escaped metadata and subpath-aware cano
     /rel="canonical" href="https:\/\/example.com\/subpath\/posts\/post1.html"/,
   );
   assert.match(html, /href="\.\.\/data\/probe.json"/);
-  assert.match(html, /src="\.\.\/index\.js\?v=reading-settings-6"/);
+  assert.match(html, /src="\.\.\/index\.js\?v=reading-settings-7"/);
   assert.match(html, /name="twitter:card"/);
   const json = JSON.parse(
     html.match(/type="application\/ld\+json">([^]*?)<\/script>/)[1],

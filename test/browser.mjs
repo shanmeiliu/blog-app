@@ -157,6 +157,43 @@ try {
     "existing article images survive the path change",
   );
   assert.deepEqual(errors, []);
+
+  // A first visit can download the wolf slowly: the scene must wait for it.
+  const slowContext = await browser.newContext();
+  let releaseWolf;
+  let wolfRequested;
+  const blockedWolf = new Promise((resolve) => { releaseWolf = resolve; });
+  const wolfStarted = new Promise((resolve) => { wolfRequested = resolve; });
+  await slowContext.route("**/images/wolf-farewell.png", async (route) => {
+    wolfRequested();
+    await blockedWolf;
+    await route.continue();
+  });
+  const slowPage = await slowContext.newPage();
+  await slowPage.goto(base);
+  await slowPage.getByLabel("Options").click();
+  await slowPage.getByRole("button", { name: "Kill the cat" }).click();
+  await wolfStarted;
+  assert.match(await slowPage.getByRole("status").innerText(), /getting the scene ready/i);
+  assert.equal(await slowPage.locator(".cat-scene, .cat-crying-head").count(), 0);
+  releaseWolf();
+  await slowPage.locator(".cat-crying-head").waitFor();
+  await slowPage.locator(".cat-scene-farewell").waitFor();
+  await slowContext.close();
+
+  // A failed download should preserve the choice without showing a partial scene.
+  const failedContext = await browser.newContext();
+  await failedContext.route("**/images/wolf-angel.png", (route) => route.abort());
+  const failedPage = await failedContext.newPage();
+  await failedPage.goto(base);
+  await failedPage.evaluate(() => localStorage.setItem("blog-cat-disabled", "true"));
+  await failedPage.reload();
+  await failedPage.getByLabel("Options").click();
+  await failedPage.getByRole("button", { name: "Bring the cat back" }).click();
+  await failedPage.getByText("The scene could not load. Your choice is saved.").waitFor();
+  assert.equal(await failedPage.locator(".cat-scene").count(), 0);
+  assert.equal(await failedPage.evaluate(() => localStorage.getItem("blog-cat-disabled")), "false");
+  await failedContext.close();
   console.log(
     JSON.stringify({
       staticArticles: posts.length,
@@ -166,6 +203,8 @@ try {
       tagLinks: true,
       reloadAndHistory: true,
       relativeImagesAndData: true,
+      sceneWaitsForImages: true,
+      sceneLoadFailure: true,
       cdnLibraries: "stubbed; diagram rendering not covered",
     }),
   );
