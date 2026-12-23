@@ -662,3 +662,93 @@ function escapeHtml(value: string): string {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#039;");
 }
+let catEnabled = true;
+try { catEnabled = localStorage.getItem('blog-cat-disabled') !== 'true'; } catch { /* Use the default when storage is unavailable. */ }
+// A brief, decorative visitor on pointer devices.
+function initCursorCat() {
+  if (!catEnabled) return;
+  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cat = document.createElement("div");
+  cat.className = "cursor-cat";
+  cat.setAttribute("aria-hidden", "true");
+  cat.innerHTML = '<span class="cursor-cat-ear left"></span><span class="cursor-cat-ear right"></span><span class="cursor-cat-face"><span class="cursor-cat-eye left"></span><span class="cursor-cat-eye right"></span><span class="cursor-cat-nose"></span></span>';
+  document.body.appendChild(cat);
+  const visit = (event: PointerEvent) => {
+    if (!cat.isConnected) { window.removeEventListener('pointermove', visit); return; }
+    if (event.pointerType !== "mouse") return;
+    cat.style.transform = `translate3d(${event.clientX + 18}px, ${event.clientY + 18}px, 0)`;
+    if (!cat.classList.contains("is-visible")) {
+      cat.classList.add("is-visible");
+      window.setTimeout(() => { cat.remove(); window.removeEventListener("pointermove", visit); }, 15000);
+    }
+  };
+  window.addEventListener("pointermove", visit, { passive: true });
+}
+initCursorCat();
+
+// Reading preferences stay on this device and apply to every blog page.
+function initReadingSettings() {
+  const root = document.documentElement;
+  const defaults = { theme: 'cool', size: 100, contrast: false };
+  let settings = { ...defaults };
+  try {
+    const saved = JSON.parse(localStorage.getItem('blog-reading-settings') || '{}');
+    if (['cool', 'warm', 'night'].includes(saved.theme)) settings.theme = saved.theme;
+    if (typeof saved.size === 'number' && Number.isFinite(saved.size)) settings.size = Math.min(135, Math.max(90, saved.size));
+    if (typeof saved.contrast === 'boolean') settings.contrast = saved.contrast;
+  } catch { /* The default theme works even when storage is unavailable. */ }
+  const panel = document.createElement('details');
+  panel.className = 'reading-settings';
+  panel.innerHTML = `<summary aria-label="Reading settings"> <span aria-hidden="true">Aa</span> <span>Reading</span></summary>
+    <div class="reading-panel">
+      <div class="reading-panel-heading"><strong>Make it yours.</strong><span>Reading settings</span></div>
+      <fieldset class="reading-themes"><legend>Background</legend>
+        <label><input type="radio" name="reading-theme" value="cool"><span class="theme-swatch swatch-cool"></span><span>Cool</span></label>
+        <label><input type="radio" name="reading-theme" value="warm"><span class="theme-swatch swatch-warm"></span><span>Warm</span></label>
+        <label><input type="radio" name="reading-theme" value="night"><span class="theme-swatch swatch-night"></span><span>Night</span></label>
+      </fieldset>
+      <label class="reading-range-label" for="reading-size"><span>Text size</span><output for="reading-size"></output></label>
+      <input id="reading-size" type="range" min="90" max="135" step="5" aria-label="Text size">
+      <label class="reading-contrast"><span>Higher contrast</span><input type="checkbox" id="reading-contrast"></label>
+      <button type="button" class="reading-reset">Reset to default</button>
+      <div class="cat-setting"><button type="button" class="cat-toggle"></button><span class="cat-farewell" aria-hidden="true"></span></div>
+    </div>`;
+  document.body.appendChild(panel);
+  const size = panel.querySelector<HTMLInputElement>('#reading-size')!;
+  const output = panel.querySelector<HTMLOutputElement>('output')!;
+  const contrast = panel.querySelector<HTMLInputElement>('#reading-contrast')!;
+  const apply = (save = true) => {
+    root.dataset.readingTheme = settings.theme;
+    root.dataset.readingContrast = settings.contrast ? 'high' : 'normal';
+    root.style.setProperty('--reading-scale', String(settings.size / 100));
+    size.value = String(settings.size);
+    output.value = `${settings.size}%`;
+    contrast.checked = settings.contrast;
+    const selected = panel.querySelector<HTMLInputElement>(`input[name="reading-theme"][value="${settings.theme}"]`);
+    if (selected) selected.checked = true;
+    if (save) { try { localStorage.setItem('blog-reading-settings', JSON.stringify(settings)); } catch { /* Settings still work for this page. */ } }
+  };
+  panel.querySelectorAll<HTMLInputElement>('input[name="reading-theme"]').forEach(input => input.addEventListener('change', () => { settings.theme = input.value; apply(); }));
+  size.addEventListener('input', () => { settings.size = Number(size.value); apply(); });
+  contrast.addEventListener('change', () => { settings.contrast = contrast.checked; apply(); });
+  panel.querySelector<HTMLButtonElement>('.reading-reset')!.addEventListener('click', () => { settings = { ...defaults }; apply(); });
+  const catToggle = panel.querySelector<HTMLButtonElement>('.cat-toggle')!;
+  const farewell = panel.querySelector<HTMLElement>('.cat-farewell')!;
+  const updateCatButton = () => { catToggle.textContent = catEnabled ? 'Kill the cat' : 'Bring the cat back'; };
+  catToggle.addEventListener('click', () => {
+    catEnabled = !catEnabled;
+    try { localStorage.setItem('blog-cat-disabled', String(!catEnabled)); } catch { /* The choice still applies on this page. */ }
+    document.querySelector('.cursor-cat')?.remove();
+    farewell.classList.remove('is-crying');
+    if (catEnabled) initCursorCat();
+    else if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      void farewell.offsetWidth;
+      farewell.classList.add('is-crying');
+    }
+    updateCatButton();
+  });
+  updateCatButton();
+  panel.addEventListener('keydown', event => { if (event.key === 'Escape') { panel.open = false; (panel.querySelector('summary') as HTMLElement).focus(); } });
+  apply(false);
+}
+initReadingSettings();
