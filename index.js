@@ -540,9 +540,9 @@ function initReadingSettings() {
     catch { /* The default theme works even when storage is unavailable. */ }
     const panel = document.createElement('details');
     panel.className = 'reading-settings';
-    panel.innerHTML = `<summary aria-label="Reading settings"> <span aria-hidden="true">Aa</span> <span>Reading</span></summary>
+    panel.innerHTML = `<summary aria-label="Options"> <span aria-hidden="true">Aa</span> <span>Options</span></summary>
     <div class="reading-panel">
-      <div class="reading-panel-heading"><strong>Make it yours.</strong><span>Reading settings</span></div>
+      <div class="reading-panel-heading"><strong>Make it yours.</strong><span>Display &amp; extras</span></div>
       <fieldset class="reading-themes"><legend>Background</legend>
         <label><input type="radio" name="reading-theme" value="cool"><span class="theme-swatch swatch-cool"></span><span>Cool</span></label>
         <label><input type="radio" name="reading-theme" value="warm"><span class="theme-swatch swatch-warm"></span><span>Warm</span></label>
@@ -552,7 +552,7 @@ function initReadingSettings() {
       <input id="reading-size" type="range" min="90" max="135" step="5" aria-label="Text size">
       <label class="reading-contrast"><span>Higher contrast</span><input type="checkbox" id="reading-contrast"></label>
       <button type="button" class="reading-reset">Reset to default</button>
-      <div class="cat-setting"><button type="button" class="cat-toggle"></button><span class="cat-farewell" aria-hidden="true"></span></div>
+      <div class="cat-setting"><button type="button" class="cat-toggle"></button></div>
     </div>`;
     document.body.appendChild(panel);
     const size = panel.querySelector('#reading-size');
@@ -580,19 +580,40 @@ function initReadingSettings() {
     contrast.addEventListener('change', () => { settings.contrast = contrast.checked; apply(); });
     panel.querySelector('.reading-reset').addEventListener('click', () => { settings = { ...defaults }; apply(); });
     const catToggle = panel.querySelector('.cat-toggle');
-    const farewell = panel.querySelector('.cat-farewell');
+    let catSceneTimer = 0;
     const updateCatButton = () => { catToggle.textContent = catEnabled ? 'Kill the cat' : 'Bring the cat back'; };
     catToggle.addEventListener('click', () => {
         catEnabled = !catEnabled;
         try { localStorage.setItem('blog-cat-disabled', String(!catEnabled)); } catch { /* The choice still applies on this page. */ }
         document.querySelector('.cursor-cat')?.remove();
-        farewell.classList.remove('is-crying');
-        if (catEnabled) initCursorCat();
-        else if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            void farewell.offsetWidth;
-            farewell.classList.add('is-crying');
-        }
         updateCatButton();
+        panel.open = false;
+        panel.querySelector('summary').focus();
+        document.querySelector('.cat-scene')?.remove();
+        document.querySelector('.cat-crying-head')?.remove();
+        window.clearTimeout(catSceneTimer);
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            if (catEnabled) initCursorCat();
+            return;
+        }
+        const scene = document.createElement('div');
+        scene.className = `cat-scene ${catEnabled ? 'cat-scene-revive' : 'cat-scene-farewell'}`;
+        scene.setAttribute('aria-hidden', 'true');
+        scene.innerHTML = '<span class="scene-wolf"></span><span class="scene-bang">BANG!</span><span class="scene-puddle"></span><span class="scene-cat"></span><span class="scene-touch">✦</span><span class="scene-heart">♥</span>';
+        const showScene = () => {
+            document.querySelector('.cat-crying-head')?.remove();
+            document.body.appendChild(scene);
+            catSceneTimer = window.setTimeout(() => { if (!scene.isConnected) return; scene.remove(); if (catEnabled) initCursorCat(); }, 4600);
+        };
+        if (catEnabled) showScene();
+        else {
+            ['cat-turn-side.png', 'cat-turn-back.png', 'cat-lying.png'].forEach(name => { const image = new Image(); image.src = new URL(`./images/${name}`, import.meta.url).href; });
+            const cryingHead = document.createElement('div');
+            cryingHead.className = 'cat-crying-head';
+            cryingHead.setAttribute('aria-hidden', 'true');
+            document.body.appendChild(cryingHead);
+            catSceneTimer = window.setTimeout(showScene, 1500);
+        }
     });
     updateCatButton();
     panel.addEventListener('keydown', event => { if (event.key === 'Escape') {
