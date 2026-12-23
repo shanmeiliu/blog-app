@@ -838,7 +838,8 @@ a.back-btn { display: inline-block; text-decoration: none; }
 .scene-heart, .scene-touch { display: none; }
 .cat-scene-revive .scene-wolf { z-index: 2; width: 75%; background-image: url('./images/wolf-angel.png'); animation: angel-descend 4.6s ease both; }
 .cat-scene-revive .scene-bang { display: none; }
-.cat-scene-revive .scene-cat { animation: cat-revive 4.6s ease both; }
+.cat-scene-revive .scene-cat { animation: cat-revive 4.6s ease both, cat-revive-pose 4.6s steps(1, end) both; }
+.cat-scene-revive .scene-cat::before { content: ''; position: absolute; inset: 0; background: url('./images/cat-lying.png') center bottom / contain no-repeat; animation: cat-lying-fade 4.6s ease both; }
 .cat-scene-revive .scene-cat::after { content: ''; position: absolute; inset: 0; background: url('./images/cat-happy-full.png') center / contain no-repeat; animation: cat-smile 4.6s both; }
 .cat-scene-revive .scene-touch { display: block; position: absolute; z-index: 3; top: 39%; right: 27%; color: #fff7c9; font-size: 35px; text-shadow: 0 0 12px #f0b74c, 0 0 24px #e5ac43; animation: touch-glow 4.6s ease both; }
 .cat-scene-revive .scene-heart { display: block; position: absolute; top: 39px; right: 65px; color: #e48291; font-size: 25px; animation: heart-rise 4.6s ease both; }
@@ -849,7 +850,9 @@ a.back-btn { display: inline-block; text-decoration: none; }
 @keyframes cat-turn-poses { 0% { background-image: url('./images/cat-crying-full.png'); } 44% { background-image: url('./images/cat-turn-side.png'); } 51% { background-image: url('./images/cat-turn-back.png'); } 58% { background-image: url('./images/cat-turn-side.png'); } 65% { background-image: url('./images/cat-crying-full.png'); } 75%, 100% { background-image: url('./images/cat-lying.png'); } }
 @keyframes puddle-appear { 0%, 68% { opacity: 0; transform: scale(.2); } 78%, 100% { opacity: .7; transform: scale(1); } }
 @keyframes angel-descend { 0% { opacity: 0; transform: translate(-20px, -150px); } 30% { opacity: 1; transform: translate(0, 0); } 48%, 85% { opacity: 1; transform: translate(28px, 18px); } 100% { opacity: 1; transform: translate(28px, 18px); } }
-@keyframes cat-revive { 0%, 30% { opacity: .45; transform: translateY(35px) scaleX(-1) rotate(90deg) scale(.9); } 48% { opacity: .65; transform: translateY(-10px) scaleX(-1) rotate(0) scale(.95); } 70%, 100% { opacity: 1; transform: translateY(0) scaleX(-1) rotate(0) scale(1); } }
+@keyframes cat-revive { 0%, 30% { opacity: 1; transform: scaleX(-1); } 48% { opacity: 1; transform: translateY(-10px) scaleX(-1) scale(.95); } 70%, 100% { opacity: 1; transform: translateY(0) scaleX(-1) scale(1); } }
+@keyframes cat-revive-pose { 0% { background-image: none; } 36%, 100% { background-image: url('./images/cat-crying-full.png'); } }
+@keyframes cat-lying-fade { 0%, 34% { opacity: 1; } 45%, 100% { opacity: 0; } }
 @keyframes cat-smile { 0%, 54% { opacity: 0; } 70%, 100% { opacity: 1; } }
 @keyframes touch-glow { 0%, 43% { opacity: 0; transform: scale(.2); } 52% { opacity: 1; transform: scale(1.2); } 67%, 100% { opacity: 0; transform: scale(1.6); } }
 @keyframes heart-rise { 0%, 50% { opacity: 0; transform: translateY(10px) scale(.5); } 65% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-20px); } }
@@ -883,4 +886,7 @@ a.back-btn { display: inline-block; text-decoration: none; }
 [data-reading-theme="night"][data-reading-contrast="high"] .post-card, [data-reading-theme="night"][data-reading-contrast="high"] .post-view { border-color: #e7f1ff; }
 [data-reading-theme="night"][data-reading-contrast="high"] .post-view p, [data-reading-theme="night"][data-reading-contrast="high"] .post-view li, [data-reading-theme="night"][data-reading-contrast="high"] .post-excerpt, [data-reading-theme="night"][data-reading-contrast="high"] .post-meta { color: #fff; }
 [data-reading-theme="night"][data-reading-contrast="high"] .post-view a { color: #c9e1ff; }
+/* Mermaid labels sit on a light canvas, including when the article is dark. */
+[data-reading-theme][data-reading-contrast] .post-view .mermaid foreignObject p,
+[data-reading-theme][data-reading-contrast] .post-view .mermaid foreignObject li { color: #172336; font-size: inherit; line-height: normal; }
 @media (max-width: 700px) { .reading-settings { right: 12px; bottom: 12px; } .post-view p, .post-view li { font-size: calc(17px * var(--reading-scale)); } .post-view h2 { font-size: calc(26px * var(--reading-scale)); } }
