@@ -3,41 +3,48 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>My Blog</title>
+  <title>Charmaine Liu — Engineering Notes</title>
+  <meta name="description" content="Notes on AI systems, local inference, RAG, and the engineering behind them." />
   <link rel="stylesheet" href="./index.css" />
 </head>
 <body>
   <div id="app">
     <header id="header">
+      <nav class="site-nav" aria-label="Site navigation">
+        <a class="site-brand" href="./"><span class="brand-symbol" aria-hidden="true">✳</span> CHARMAINE <span class="brand-divider">/</span> NOTES</a>
+        <a class="profile-link" href="https://www.linkedin.com/in/charmaine-liu/" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
+      </nav>
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="hero-eyebrow"><span class="hero-dot"></span> NOTES FROM AN ENGINEER</div>
+          <h1>Curiosity, <span>engineered.</span></h1>
+          <p class="hero-intro">I’m Charmaine, a software engineer with eight years of experience and a passion for using AI to create a fairer, more accessible future. Here I share what I’m building and learning across AI systems, local inference, RAG, and backend engineering.</p>
+          <div class="hero-topics"><span>AI SYSTEMS</span><span>LOCAL INFERENCE</span><span>BACKEND</span></div>
+        </div>
+        <div class="hero-orbit" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit-core">✳</div><span class="orbit-point point-one"></span><span class="orbit-point point-two"></span><span class="orbit-caption">IDEAS IN MOTION <b>✦</b></span></div>
+      </div>
       <div class="search-tools">
-  <div class="search-mode-wrapper">
-  <select id="searchMode" class="search-mode">
-    <option value="default">Default search</option>
-    <option value="advanced">Advanced tag filter</option>
-  </select>
-</div>
-
-  <input id="search" placeholder="Search posts..." />
-
-  <div id="advancedFilter" class="advanced-filter hidden">
-    <div class="advanced-row">
-      <span>Match tags by:</span>
-      <button id="logicOr" class="logic-btn active">OR</button>
-      <button id="logicAnd" class="logic-btn">AND</button>
-    </div>
-
-    <input id="tagSearch" class="tag-search" placeholder="Search tags..." />
-
-    <div id="selectedTags" class="selected-tags"></div>
-    <div id="tagLetters" class="tag-letters"></div>
-    <div id="tagBrowser" class="tag-browser"></div>
-  </div>
-</div>
-      <!-- <input
-        type="text"
-        id="search"
-        placeholder="Search blog posts..."
-      /> -->
+        <div class="search-heading"><span>EXPLORE THE NOTES</span><span>✦ &nbsp; FIND SOMETHING INTERESTING</span></div>
+        <div class="search-input-row">
+        <div class="search-mode-wrapper">
+          <label class="visually-hidden" for="searchMode">Search mode</label>
+          <select id="searchMode" class="search-mode">
+            <option value="default">Search posts</option>
+            <option value="advanced">Filter by tag</option>
+          </select>
+        </div>
+        <label class="visually-hidden" for="search">Search posts</label>
+        <input id="search" placeholder="Search ideas, topics, or keywords..." />
+        </div>
+        <div id="advancedFilter" class="advanced-filter hidden">
+          <div class="advanced-row"><span>Match tags by:</span><button id="logicOr" class="logic-btn active">OR</button><button id="logicAnd" class="logic-btn">AND</button></div>
+          <label class="visually-hidden" for="tagSearch">Search tags</label>
+          <input id="tagSearch" class="tag-search" placeholder="Search tags..." />
+          <div id="selectedTags" class="selected-tags"></div>
+          <div id="tagLetters" class="tag-letters"></div>
+          <div id="tagBrowser" class="tag-browser"></div>
+        </div>
+      </div>
     </header>
 
     <main id="content"></main>
