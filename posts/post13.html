@@ -169,14 +169,14 @@ User: {{user_query}}</code></pre></div>
     sorted_units = rank_by_relevance(units)
     selected = []
     total = 0
-    
+&#32;&#32;&#32;&#32;
     for unit in sorted_units:
         tokens = count_tokens(unit.content)
         if total + tokens &gt; max_tokens:
             break
         selected.append(unit)
         total += tokens
-    
+&#32;&#32;&#32;&#32;
     return selected</code></pre></div>
 <p>Advanced strategies include:</p>
 <ul>

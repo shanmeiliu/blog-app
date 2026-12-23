@@ -52,9 +52,13 @@ export function renderMarkdown(markdown, title) {
   let headingOffset = 0;
   const renderer = {
     code({ text, lang }) {
+      // Keep copied code whitespace intact without whitespace-only HTML lines.
+      const code = escapeHtml(text).replace(/^[ \t]+$/gm, (line) =>
+        line.replaceAll(" ", "&#32;").replaceAll("\t", "&#9;"),
+      );
       if (lang?.trim().toLowerCase() === "mermaid")
-        return `<pre class="mermaid">${escapeHtml(text)}</pre>\n`;
-      return `<div class="code-block-wrapper"><button class="copy-code-btn" type="button">Copy</button><pre><code${lang ? ` class="language-${escapeHtml(lang.split(/\s/)[0])}"` : ""}>${escapeHtml(text)}</code></pre></div>\n`;
+        return `<pre class="mermaid">${code}</pre>\n`;
+      return `<div class="code-block-wrapper"><button class="copy-code-btn" type="button">Copy</button><pre><code${lang ? ` class="language-${escapeHtml(lang.split(/\s/)[0])}"` : ""}>${code}</code></pre></div>\n`;
     },
     heading({ tokens, depth }) {
       depth = Math.min(6, depth + headingOffset);
