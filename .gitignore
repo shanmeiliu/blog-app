@@ -3,3 +3,5 @@
 
 # Generated local repo context
 .repoctx/
+# Local static-build dependencies
+node_modules/

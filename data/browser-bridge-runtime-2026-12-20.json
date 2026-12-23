@@ -1,0 +1,944 @@
+{
+  "timestamp": "2026-12-20T23:26:54.135Z",
+  "machine": {
+    "cpu": "Apple M3",
+    "logicalCpus": 8,
+    "totalMemoryBytes": 17179869184,
+    "kernel": "25.6.0",
+    "arch": "arm64",
+    "node": "v24.14.1",
+    "rust": "rustc 1.96.0 (ac68faa20 2026-05-25)",
+    "os": "26.6.1"
+  },
+  "settings": {
+    "trials": 7,
+    "samples": 500,
+    "warmup": 50,
+    "startupTrials": 15,
+    "binary": "rust/target/release/codex-browser-bridge-rs",
+    "protocol": "SDK-negotiated",
+    "order": "alternating runtime order by trial; rotating workload order by trial",
+    "memory": "Untimed RSS snapshots, not peak RSS or unique physical footprint",
+    "browser": "simulated fixed Chrome replies; no real DOM execution",
+    "launcher": "Both MCP servers launched directly by the same SDK StdioClientTransport",
+    "nativePayloadBytes": {
+      "list": 211,
+      "read_small": 1949,
+      "read_large": 57611
+    }
+  },
+  "startup": {
+    "node": [
+      {
+        "mcpReadyMs": 86.385875,
+        "hostReadyMs": 28.24654099999998
+      },
+      {
+        "mcpReadyMs": 85.8766250000001,
+        "hostReadyMs": 27.145374999999945
+      },
+      {
+        "mcpReadyMs": 74.78300000000002,
+        "hostReadyMs": 26.287500000000023
+      },
+      {
+        "mcpReadyMs": 89.98545899999999,
+        "hostReadyMs": 27.374209000000064
+      },
+      {
+        "mcpReadyMs": 77.44783299999995,
+        "hostReadyMs": 25.89079199999992
+      },
+      {
+        "mcpReadyMs": 89.52879200000007,
+        "hostReadyMs": 29.853165999999874
+      },
+      {
+        "mcpReadyMs": 82.36362499999996,
+        "hostReadyMs": 26.74866699999984
+      },
+      {
+        "mcpReadyMs": 91.63816700000007,
+        "hostReadyMs": 26.78774999999996
+      },
+      {
+        "mcpReadyMs": 80.10270899999978,
+        "hostReadyMs": 23.1423749999999
+      },
+      {
+        "mcpReadyMs": 89.95387500000015,
+        "hostReadyMs": 25.236667000000125
+      },
+      {
+        "mcpReadyMs": 73.00195900000017,
+        "hostReadyMs": 25.199583000000075
+      },
+      {
+        "mcpReadyMs": 94.79066700000021,
+        "hostReadyMs": 25.087083000000348
+      },
+      {
+        "mcpReadyMs": 76.74212499999976,
+        "hostReadyMs": 25.03537499999993
+      },
+      {
+        "mcpReadyMs": 92.08829199999991,
+        "hostReadyMs": 27.013124999999945
+      },
+      {
+        "mcpReadyMs": 74.13149999999996,
+        "hostReadyMs": 24.484165999999732
+      }
+    ],
+    "rust": [
+      {
+        "mcpReadyMs": 7.380042000000003,
+        "hostReadyMs": 2.9973750000000337
+      },
+      {
+        "mcpReadyMs": 2.67349999999999,
+        "hostReadyMs": 2.9255410000000097
+      },
+      {
+        "mcpReadyMs": 2.4165420000000495,
+        "hostReadyMs": 2.9353340000000117
+      },
+      {
+        "mcpReadyMs": 3.21124999999995,
+        "hostReadyMs": 3.504624999999919
+      },
+      {
+        "mcpReadyMs": 2.4423750000000837,
+        "hostReadyMs": 1.6706249999999727
+      },
+      {
+        "mcpReadyMs": 2.9774999999999636,
+        "hostReadyMs": 2.9674999999999727
+      },
+      {
+        "mcpReadyMs": 2.213417000000163,
+        "hostReadyMs": 2.836999999999989
+      },
+      {
+        "mcpReadyMs": 2.930584000000181,
+        "hostReadyMs": 3.126457999999957
+      },
+      {
+        "mcpReadyMs": 2.3617089999997916,
+        "hostReadyMs": 2.9108329999999114
+      },
+      {
+        "mcpReadyMs": 2.8785420000003796,
+        "hostReadyMs": 3.0614999999997963
+      },
+      {
+        "mcpReadyMs": 2.2257080000003953,
+        "hostReadyMs": 2.946292000000085
+      },
+      {
+        "mcpReadyMs": 3.166208000000097,
+        "hostReadyMs": 2.984124999999949
+      },
+      {
+        "mcpReadyMs": 2.16216600000007,
+        "hostReadyMs": 2.836749999999938
+      },
+      {
+        "mcpReadyMs": 2.5932920000000195,
+        "hostReadyMs": 2.8628749999998035
+      },
+      {
+        "mcpReadyMs": 2.598583999999846,
+        "hostReadyMs": 3.002791999999772
+      }
+    ]
+  },
+  "rounds": [
+    {
+      "trial": 0,
+      "runtime": "node",
+      "memoryBefore": {
+        "serverRssBytes": 82345984,
+        "nativeHostRssBytes": 47333376
+      },
+      "memoryAfter": {
+        "serverRssBytes": 203128832,
+        "nativeHostRssBytes": 62308352
+      },
+      "cases": {
+        "status": {
+          "samples": 500,
+          "minMs": 0.043250000000170985,
+          "maxMs": 0.7931250000001455,
+          "requestsPerSecondIncludingValidation": 12396.63038759727
+        },
+        "list": {
+          "samples": 500,
+          "minMs": 0.08775000000014188,
+          "maxMs": 0.7967499999999745,
+          "requestsPerSecondIncludingValidation": 7773.546273775445
+        },
+        "read_small": {
+          "samples": 500,
+          "minMs": 0.07808299999987867,
+          "maxMs": 0.6469160000001466,
+          "requestsPerSecondIncludingValidation": 8354.073434510932
+        },
+        "read_large": {
+          "samples": 500,
+          "minMs": 0.3459999999995489,
+          "maxMs": 6.150082999999995,
+          "requestsPerSecondIncludingValidation": 1826.8986158045907
+        }
+      }
+    },
+    {
+      "trial": 0,
+      "runtime": "rust",
+      "memoryBefore": {
+        "serverRssBytes": 4046848,
+        "nativeHostRssBytes": 2326528
+      },
+      "memoryAfter": {
+        "serverRssBytes": 5849088,
+        "nativeHostRssBytes": 3571712
+      },
+      "cases": {
+        "status": {
+          "samples": 500,
+          "minMs": 0.03595800000039162,
+          "maxMs": 0.8060420000001614,
+          "requestsPerSecondIncludingValidation": 20522.958643898677
+        },
+        "list": {
+          "samples": 500,
+          "minMs": 0.08845800000017334,
+          "maxMs": 0.15762500000073487,
+          "requestsPerSecondIncludingValidation": 9580.471167571946
+        },
+        "read_small": {
+          "samples": 500,
+          "minMs": 0.11495799999920564,
+          "maxMs": 1.286750000000211,
+          "requestsPerSecondIncludingValidation": 7055.677494125914
+        },
+        "read_large": {
+          "samples": 500,
+          "minMs": 0.4344999999993888,
+          "maxMs": 1.2093329999997877,
+          "requestsPerSecondIncludingValidation": 1840.0059616193196
+        }
+      }
+    },
+    {
+      "trial": 1,
+      "runtime": "rust",
+      "memoryBefore": {
+        "serverRssBytes": 4079616,
+        "nativeHostRssBytes": 2310144
+      },
+      "memoryAfter": {
+        "serverRssBytes": 5636096,
+        "nativeHostRssBytes": 3325952
+      },
+      "cases": {
+        "list": {
+          "samples": 500,
+          "minMs": 0.0860000000002401,
+          "maxMs": 0.1744589999998425,
+          "requestsPerSecondIncludingValidation": 9667.697082047249
+        },
+        "read_small": {
+          "samples": 500,
+          "minMs": 0.11025000000063301,
+          "maxMs": 1.1800419999999576,
+          "requestsPerSecondIncludingValidation": 7413.741158687382
+        },
+        "read_large": {
+          "samples": 500,
+          "minMs": 0.4269160000003467,
+          "maxMs": 1.046541000000616,
+          "requestsPerSecondIncludingValidation": 1895.7816197283655
+        },
+        "status": {
+          "samples": 500,
+          "minMs": 0.03262499999982538,
+          "maxMs": 0.245082999999795,
+          "requestsPerSecondIncludingValidation": 23498.495485327414
+        }
+      }
+    },
+    {
+      "trial": 1,
+      "runtime": "node",
+      "memoryBefore": {
+        "serverRssBytes": 82264064,
+        "nativeHostRssBytes": 47448064
+      },
+      "memoryAfter": {
+        "serverRssBytes": 197148672,
+        "nativeHostRssBytes": 62930944
+      },
+      "cases": {
+        "list": {
+          "samples": 500,
+          "minMs": 0.08075000000008004,
+          "maxMs": 0.7640000000001237,
+          "requestsPerSecondIncludingValidation": 7646.541260637301
+        },
+        "read_small": {
+          "samples": 500,
+          "minMs": 0.08320800000001327,
+          "maxMs": 0.8373330000003989,
+          "requestsPerSecondIncludingValidation": 8659.345720966145
+        },
+        "read_large": {
+          "samples": 500,
+          "minMs": 0.3492920000007871,
+          "maxMs": 8.093499999999949,
+          "requestsPerSecondIncludingValidation": 1933.8846756031073
+        },
+        "status": {
+          "samples": 500,
+          "minMs": 0.023333000000093307,
+          "maxMs": 0.12804099999993923,
+          "requestsPerSecondIncludingValidation": 28172.982110155725
+        }
+      }
+    },
+    {
+      "trial": 2,
+      "runtime": "node",
+      "memoryBefore": {
+        "serverRssBytes": 82477056,
+        "nativeHostRssBytes": 47464448
+      },
+      "memoryAfter": {
+        "serverRssBytes": 212975616,
+        "nativeHostRssBytes": 62636032
+      },
+      "cases": {
+        "read_small": {
+          "samples": 500,
+          "minMs": 0.09558400000059919,
+          "maxMs": 0.9069999999992433,
+          "requestsPerSecondIncludingValidation": 6358.383980087138
+        },
+        "read_large": {
+          "samples": 500,
+          "minMs": 0.3530000000000655,
+          "maxMs": 2.8038329999999405,
+          "requestsPerSecondIncludingValidation": 1912.916086699203
+        },
+        "status": {
+          "samples": 500,
+          "minMs": 0.0226249999996071,
+          "maxMs": 0.5967919999993683,
+          "requestsPerSecondIncludingValidation": 19347.19319820818
+        },
+        "list": {
+          "samples": 500,
+          "minMs": 0.06733400000030088,
+          "maxMs": 0.2578749999993306,
+          "requestsPerSecondIncludingValidation": 11127.462298766644
+        }
+      }
+    },
+    {
+      "trial": 2,
+      "runtime": "rust",
+      "memoryBefore": {
+        "serverRssBytes": 4030464,
+        "nativeHostRssBytes": 2310144
+      },
+      "memoryAfter": {
+        "serverRssBytes": 5898240,
+        "nativeHostRssBytes": 3555328
+      },
+      "cases": {
+        "read_small": {
+          "samples": 500,
+          "minMs": 0.10483400000066467,
+          "maxMs": 0.15595800000028248,
+          "requestsPerSecondIncludingValidation": 7717.121205105627
+        },
+        "read_large": {
+          "samples": 500,
+          "minMs": 0.4272499999997308,
+          "maxMs": 2.130000000000109,
+          "requestsPerSecondIncludingValidation": 1837.4027210096858
+        },
+        "status": {
+          "samples": 500,
+          "minMs": 0.029583000000457105,
+          "maxMs": 1.2360420000004524,
+          "requestsPerSecondIncludingValidation": 22092.73425202283
+        },
+        "list": {
+          "samples": 500,
+          "minMs": 0.08208300000023883,
+          "maxMs": 0.13279199999942648,
+          "requestsPerSecondIncludingValidation": 10294.641280959779
+        }
+      }
+    },
+    {
+      "trial": 3,
+      "runtime": "rust",
+      "memoryBefore": {
+        "serverRssBytes": 4079616,
+        "nativeHostRssBytes": 2326528
+      },
+      "memoryAfter": {
+        "serverRssBytes": 5931008,
+        "nativeHostRssBytes": 3588096
+      },
+      "cases": {
+        "read_large": {
+          "samples": 500,
+          "minMs": 0.43012499999986176,
+          "maxMs": 2.6664169999994556,
+          "requestsPerSecondIncludingValidation": 1828.07753425246
+        },
+        "status": {
+          "samples": 500,
+          "minMs": 0.03204100000039034,
+          "maxMs": 0.6006250000000364,
+          "requestsPerSecondIncludingValidation": 22748.383226907605
+        },
+        "list": {
+          "samples": 500,
+          "minMs": 0.08445899999969697,
+          "maxMs": 0.16962499999954161,
+          "requestsPerSecondIncludingValidation": 10122.81505363815
+        },
+        "read_small": {
+          "samples": 500,
+          "minMs": 0.10412499999983993,
+          "maxMs": 0.1919580000003407,
+          "requestsPerSecondIncludingValidation": 7890.775880265334
+        }
+      }
+    },
+    {
+      "trial": 3,
+      "runtime": "node",
+      "memoryBefore": {
+        "serverRssBytes": 82280448,
+        "nativeHostRssBytes": 47333376
+      },
+      "memoryAfter": {
+        "serverRssBytes": 214925312,
+        "nativeHostRssBytes": 60506112
+      },
+      "cases": {
+        "read_large": {
+          "samples": 500,
+          "minMs": 0.37566700000024866,
+          "maxMs": 2.137583999998242,
+          "requestsPerSecondIncludingValidation": 1811.4008686710592
+        },
+        "status": {
+          "samples": 500,
+          "minMs": 0.02275000000008731,
+          "maxMs": 2.1435419999997976,
+          "requestsPerSecondIncludingValidation": 18512.119495879462
+        },
+        "list": {
+          "samples": 500,
+          "minMs": 0.06858399999873654,
+          "maxMs": 0.2913749999988795,
+          "requestsPerSecondIncludingValidation": 10933.004451066836
+        },
+        "read_small": {
+          "samples": 500,
+          "minMs": 0.07712499999979627,
+          "maxMs": 1.2898329999989073,
+          "requestsPerSecondIncludingValidation": 8844.717661310882
+        }
+      }
+    },
+    {
+      "trial": 4,
+      "runtime": "node",
+      "memoryBefore": {
+        "serverRssBytes": 82378752,
+        "nativeHostRssBytes": 47284224
+      },
+      "memoryAfter": {
+        "serverRssBytes": 204128256,
+        "nativeHostRssBytes": 62717952
+      },
+      "cases": {
+        "status": {
+          "samples": 500,
+          "minMs": 0.033833000001322944,
+          "maxMs": 0.8123329999998532,
+          "requestsPerSecondIncludingValidation": 16013.728761832383
+        },
+        "list": {
+          "samples": 500,
+          "minMs": 0.07550000000082946,
+          "maxMs": 0.851249999999709,
+          "requestsPerSecondIncludingValidation": 9505.259240927597
+        },
+        "read_small": {
+          "samples": 500,
+          "minMs": 0.08137499999975262,
+          "maxMs": 0.6518340000002354,
+          "requestsPerSecondIncludingValidation": 8891.9187805737
+        },
+        "read_large": {
+          "samples": 500,
+          "minMs": 0.3476250000003347,
+          "maxMs": 2.793459000000439,
+          "requestsPerSecondIncludingValidation": 1972.2630781997304
+        }
+      }
+    },
+    {
+      "trial": 4,
+      "runtime": "rust",
+      "memoryBefore": {
+        "serverRssBytes": 4079616,
+        "nativeHostRssBytes": 2326528
+      },
+      "memoryAfter": {
+        "serverRssBytes": 5914624,
+        "nativeHostRssBytes": 3571712
+      },
+      "cases": {
+        "status": {
+          "samples": 500,
+          "minMs": 0.03341700000055425,
+          "maxMs": 0.868916999999783,
+          "requestsPerSecondIncludingValidation": 19664.03987867275
+        },
+        "list": {
+          "samples": 500,
+          "minMs": 0.08054199999969569,
+          "maxMs": 0.18045799999890733,
+          "requestsPerSecondIncludingValidation": 10155.385935334994
+        },
+        "read_small": {
+          "samples": 500,
+          "minMs": 0.10433399999965332,
+          "maxMs": 0.5534159999988333,
+          "requestsPerSecondIncludingValidation": 7707.3320096041725
+        },
+        "read_large": {
+          "samples": 500,
+          "minMs": 0.41941699999915727,
+          "maxMs": 2.5380420000001322,
+          "requestsPerSecondIncludingValidation": 1834.4522960347933
+        }
+      }
+    },
+    {
+      "trial": 5,
+      "runtime": "rust",
+      "memoryBefore": {
+        "serverRssBytes": 4030464,
+        "nativeHostRssBytes": 2310144
+      },
+      "memoryAfter": {
+        "serverRssBytes": 5832704,
+        "nativeHostRssBytes": 3489792
+      },
+      "cases": {
+        "list": {
+          "samples": 500,
+          "minMs": 0.08641700000043784,
+          "maxMs": 0.13737500000024738,
+          "requestsPerSecondIncludingValidation": 10207.015420514006
+        },
+        "read_small": {
+          "samples": 500,
+          "minMs": 0.10054200000013225,
+          "maxMs": 0.16449999999895226,
+          "requestsPerSecondIncludingValidation": 7769.147549707923
+        },
+        "read_large": {
+          "samples": 500,
+          "minMs": 0.4248329999991256,
+          "maxMs": 2.290541000000303,
+          "requestsPerSecondIncludingValidation": 1871.5075890456235
+        },
+        "status": {
+          "samples": 500,
+          "minMs": 0.028916999999637483,
+          "maxMs": 0.606499999999869,
+          "requestsPerSecondIncludingValidation": 24210.68095832882
+        }
+      }
+    },
+    {
+      "trial": 5,
+      "runtime": "node",
+      "memoryBefore": {
+        "serverRssBytes": 82427904,
+        "nativeHostRssBytes": 47316992
+      },
+      "memoryAfter": {
+        "serverRssBytes": 198967296,
+        "nativeHostRssBytes": 62619648
+      },
+      "cases": {
+        "list": {
+          "samples": 500,
+          "minMs": 0.0712920000005397,
+          "maxMs": 0.877042000000074,
+          "requestsPerSecondIncludingValidation": 7824.9863551799735
+        },
+        "read_small": {
+          "samples": 500,
+          "minMs": 0.07625000000007276,
+          "maxMs": 0.782666999999492,
+          "requestsPerSecondIncludingValidation": 8959.208722685744
+        },
+        "read_large": {
+          "samples": 500,
+          "minMs": 0.3381250000002183,
+          "maxMs": 4.585457999999562,
+          "requestsPerSecondIncludingValidation": 1988.7311888253594
+        },
+        "status": {
+          "samples": 500,
+          "minMs": 0.022792000001572887,
+          "maxMs": 0.6333329999997659,
+          "requestsPerSecondIncludingValidation": 27507.920493089336
+        }
+      }
+    },
+    {
+      "trial": 6,
+      "runtime": "node",
+      "memoryBefore": {
+        "serverRssBytes": 82329600,
+        "nativeHostRssBytes": 47300608
+      },
+      "memoryAfter": {
+        "serverRssBytes": 212959232,
+        "nativeHostRssBytes": 62734336
+      },
+      "cases": {
+        "read_small": {
+          "samples": 500,
+          "minMs": 0.07412500000100408,
+          "maxMs": 0.9750000000003638,
+          "requestsPerSecondIncludingValidation": 6614.777441910275
+        },
+        "read_large": {
+          "samples": 500,
+          "minMs": 0.3400000000001455,
+          "maxMs": 3.0690840000006574,
+          "requestsPerSecondIncludingValidation": 1912.809367027463
+        },
+        "status": {
+          "samples": 500,
+          "minMs": 0.0226249999996071,
+          "maxMs": 0.07212500000059663,
+          "requestsPerSecondIncludingValidation": 30738.01985676135
+        },
+        "list": {
+          "samples": 500,
+          "minMs": 0.06091700000069977,
+          "maxMs": 0.13970899999912945,
+          "requestsPerSecondIncludingValidation": 11687.579408336594
+        }
+      }
+    },
+    {
+      "trial": 6,
+      "runtime": "rust",
+      "memoryBefore": {
+        "serverRssBytes": 4046848,
+        "nativeHostRssBytes": 2326528
+      },
+      "memoryAfter": {
+        "serverRssBytes": 5947392,
+        "nativeHostRssBytes": 3604480
+      },
+      "cases": {
+        "read_small": {
+          "samples": 500,
+          "minMs": 0.10395900000003166,
+          "maxMs": 0.1727919999993901,
+          "requestsPerSecondIncludingValidation": 7776.901476519403
+        },
+        "read_large": {
+          "samples": 500,
+          "minMs": 0.4263749999990978,
+          "maxMs": 2.0159590000002936,
+          "requestsPerSecondIncludingValidation": 1877.8249529135428
+        },
+        "status": {
+          "samples": 500,
+          "minMs": 0.027749999999286956,
+          "maxMs": 0.8666659999998956,
+          "requestsPerSecondIncludingValidation": 22401.97768243303
+        },
+        "list": {
+          "samples": 500,
+          "minMs": 0.08341699999982666,
+          "maxMs": 0.12266700000145647,
+          "requestsPerSecondIncludingValidation": 10476.387532051156
+        }
+      }
+    }
+  ],
+  "summary": {
+    "node": {
+      "startup": {
+        "mcpReadyMs": {
+          "n": 15,
+          "median": 85.8766250000001,
+          "p95": 94.79066700000021,
+          "min": 73.00195900000017,
+          "max": 94.79066700000021
+        },
+        "hostReadyMs": {
+          "n": 15,
+          "median": 26.287500000000023,
+          "p95": 29.853165999999874,
+          "min": 23.1423749999999,
+          "max": 29.853165999999874
+        }
+      },
+      "cases": {
+        "status": {
+          "pooledLatencyMs": {
+            "n": 3500,
+            "median": 0.03970899999967514,
+            "p95": 0.09420900000077381,
+            "min": 0.0226249999996071,
+            "max": 2.1435419999997976
+          },
+          "perTrialMedianMs": [
+            0.06187499999987267, 0.03458299999965675, 0.041416999999455584,
+            0.04020899999886751, 0.04995799999960582, 0.032165999999051564,
+            0.03170800000043528
+          ],
+          "requestsPerSecondIncludingValidation": {
+            "n": 7,
+            "median": 19347.19319820818,
+            "p95": 30738.01985676135,
+            "min": 12396.63038759727,
+            "max": 30738.01985676135
+          }
+        },
+        "list": {
+          "pooledLatencyMs": {
+            "n": 3500,
+            "median": 0.09512499999982538,
+            "p95": 0.15083400000003166,
+            "min": 0.06091700000069977,
+            "max": 0.877042000000074
+          },
+          "perTrialMedianMs": [
+            0.11658299999999144, 0.121541000000434, 0.08412499999940337,
+            0.0871659999993426, 0.09866700000020501, 0.11462500000016007,
+            0.08233300000028976
+          ],
+          "requestsPerSecondIncludingValidation": {
+            "n": 7,
+            "median": 9505.259240927597,
+            "p95": 11687.579408336594,
+            "min": 7646.541260637301,
+            "max": 11687.579408336594
+          }
+        },
+        "read_small": {
+          "pooledLatencyMs": {
+            "n": 3500,
+            "median": 0.10570800000004965,
+            "p95": 0.1681669999998121,
+            "min": 0.07412500000100408,
+            "max": 1.2898329999989073
+          },
+          "perTrialMedianMs": [
+            0.10787500000014916, 0.1023750000003929, 0.13804199999958655,
+            0.1027090000006865, 0.10004099999969185, 0.10070799999994051,
+            0.13550000000032014
+          ],
+          "requestsPerSecondIncludingValidation": {
+            "n": 7,
+            "median": 8659.345720966145,
+            "p95": 8959.208722685744,
+            "min": 6358.383980087138,
+            "max": 8959.208722685744
+          }
+        },
+        "read_large": {
+          "pooledLatencyMs": {
+            "n": 3500,
+            "median": 0.40641699999969205,
+            "p95": 0.591415999999299,
+            "min": 0.3381250000002183,
+            "max": 8.093499999999949
+          },
+          "perTrialMedianMs": [
+            0.4151249999999891, 0.39974999999958527, 0.40141700000003766,
+            0.4382920000007289, 0.39416699999856064, 0.3922919999986334,
+            0.4052909999991243
+          ],
+          "requestsPerSecondIncludingValidation": {
+            "n": 7,
+            "median": 1912.916086699203,
+            "p95": 1988.7311888253594,
+            "min": 1811.4008686710592,
+            "max": 1988.7311888253594
+          }
+        }
+      },
+      "afterMemory": {
+        "serverRssBytes": {
+          "n": 7,
+          "median": 204128256,
+          "p95": 214925312,
+          "min": 197148672,
+          "max": 214925312
+        },
+        "nativeHostRssBytes": {
+          "n": 7,
+          "median": 62636032,
+          "p95": 62930944,
+          "min": 60506112,
+          "max": 62930944
+        }
+      }
+    },
+    "rust": {
+      "startup": {
+        "mcpReadyMs": {
+          "n": 15,
+          "median": 2.598583999999846,
+          "p95": 7.380042000000003,
+          "min": 2.16216600000007,
+          "max": 7.380042000000003
+        },
+        "hostReadyMs": {
+          "n": 15,
+          "median": 2.946292000000085,
+          "p95": 3.504624999999919,
+          "min": 1.6706249999999727,
+          "max": 3.504624999999919
+        }
+      },
+      "cases": {
+        "status": {
+          "pooledLatencyMs": {
+            "n": 3500,
+            "median": 0.03904099999999744,
+            "p95": 0.052832999999736785,
+            "min": 0.027749999999286956,
+            "max": 1.2360420000004524
+          },
+          "perTrialMedianMs": [
+            0.04533300000002782, 0.039624999999432475, 0.0385839999999007,
+            0.03883399999995163, 0.039416999999957625, 0.03787499999998545,
+            0.037916999999652035
+          ],
+          "requestsPerSecondIncludingValidation": {
+            "n": 7,
+            "median": 22401.97768243303,
+            "p95": 24210.68095832882,
+            "min": 19664.03987867275,
+            "max": 24210.68095832882
+          }
+        },
+        "list": {
+          "pooledLatencyMs": {
+            "n": 3500,
+            "median": 0.09604100000069593,
+            "p95": 0.10908399999971152,
+            "min": 0.08054199999969569,
+            "max": 0.18045799999890733
+          },
+          "perTrialMedianMs": [
+            0.10033300000031886, 0.09970900000007532, 0.09412499999962165,
+            0.09558300000026065, 0.09512499999982538, 0.09475000000020373,
+            0.0924589999995078
+          ],
+          "requestsPerSecondIncludingValidation": {
+            "n": 7,
+            "median": 10155.385935334994,
+            "p95": 10476.387532051156,
+            "min": 9580.471167571946,
+            "max": 10476.387532051156
+          }
+        },
+        "read_small": {
+          "pooledLatencyMs": {
+            "n": 3500,
+            "median": 0.12062500000047294,
+            "p95": 0.1351250000006985,
+            "min": 0.10054200000013225,
+            "max": 1.286750000000211
+          },
+          "perTrialMedianMs": [
+            0.12787500000013097, 0.1226249999999709, 0.12041700000008859,
+            0.11775000000034197, 0.11962499999935972, 0.11958300000151212,
+            0.11954200000036508
+          ],
+          "requestsPerSecondIncludingValidation": {
+            "n": 7,
+            "median": 7717.121205105627,
+            "p95": 7890.775880265334,
+            "min": 7055.677494125914,
+            "max": 7890.775880265334
+          }
+        },
+        "read_large": {
+          "pooledLatencyMs": {
+            "n": 3500,
+            "median": 0.4477919999999358,
+            "p95": 0.48204099999929895,
+            "min": 0.41941699999915727,
+            "max": 2.6664169999994556
+          },
+          "perTrialMedianMs": [
+            0.4564169999994192, 0.4475000000002183, 0.44712499999968713,
+            0.44962500000019645, 0.4464589999988675, 0.4446250000000873,
+            0.443875000000844
+          ],
+          "requestsPerSecondIncludingValidation": {
+            "n": 7,
+            "median": 1840.0059616193196,
+            "p95": 1895.7816197283655,
+            "min": 1828.07753425246,
+            "max": 1895.7816197283655
+          }
+        }
+      },
+      "afterMemory": {
+        "serverRssBytes": {
+          "n": 7,
+          "median": 5898240,
+          "p95": 5947392,
+          "min": 5636096,
+          "max": 5947392
+        },
+        "nativeHostRssBytes": {
+          "n": 7,
+          "median": 3571712,
+          "p95": 3604480,
+          "min": 3325952,
+          "max": 3604480
+        }
+      }
+    }
+  },
+  "sourceSha256": {
+    "src/server.mjs": "dcc4e6a388849a837ad1662b6e6efc930e224c9aea70194ae6669b6fea193626",
+    "src/broker.mjs": "a76a79f78b639c8dff8a3e34122dbf324b99d6ca707a056b0c9fb6f968ecb233",
+    "src/native-host.mjs": "89567af4b6f24dec971a2a310da1ca49e9159182a84e8330199a20ff68694072",
+    "src/framing.mjs": "f534ea6663f124857211febf76f6c3dc834edba178d2348e6324fbfedfcbafc0",
+    "rust/src/main.rs": "f8da8b16e5da1b93b63d826de6df3d41c3c4767bee1cb35de45239d5833a4710",
+    "rust/src/server.rs": "53f2f4071f821b3e7888bc8388668710e22a04125d4d5a20e5f82af36b068fa5",
+    "rust/src/broker.rs": "522e29778571bbf4dc85f53dc0930d367590551b7434ab4f88cbb58ed07d9186",
+    "rust/src/framing.rs": "6db0947f1c9753454ef4c646b9816e1ff1542c57617e68025ab3d79bceaf6c56",
+    "package-lock.json": "07ac8d4e4a2f0c461a4f46e8081a651d54f90a3dbd850c5437dbe8f600fc2958",
+    "rust/Cargo.lock": "59627fd85ab57aa6afb9ff03cbd312d5f42e2b2e586cfe5fd0316ee0aef4bff9"
+  }
+}

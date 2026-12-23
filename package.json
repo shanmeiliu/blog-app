@@ -1,0 +1,17 @@
+{
+  "name": "charmaine-engineering-notes",
+  "private": true,
+  "version": "0.0.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:browser": "node test/browser.mjs"
+  },
+  "devDependencies": {
+    "marked": "18.4.1",
+    "playwright": "1.65.2"
+  }
+}

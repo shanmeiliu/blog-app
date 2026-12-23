@@ -27,6 +27,13 @@ function normalizePosts(posts) {
     }));
 }
 function init() {
+    if (document.body.dataset.post) {
+        void renderMermaidDiagrams().then(() => {
+            initDiagramZoomControls();
+            initCodeCopyButtons();
+        });
+        return;
+    }
     console.log("Posts loaded:", normalizedPosts);
     handleRoute();
     window.addEventListener("hashchange", handleRoute);
@@ -225,7 +232,7 @@ function renderPostList(list) {
         const el = document.getElementById(post.filename);
         el?.addEventListener("click", (e) => {
             const target = e.target;
-            if (target.closest(".tag")) {
+            if (target.closest(".tag, a")) {
                 return;
             }
             openPost(post);
@@ -262,7 +269,7 @@ function renderPostCard(post) {
       />
 
       <div>
-        <h3>${highlightMatch(post.title)}</h3>
+        <h3><a href="./posts/${escapeHtml(post.filename.replace(/\.md$/, ".html"))}">${highlightMatch(post.title)}</a></h3>
 
         <div class="post-meta">
           ${highlightMatch(post.author)} • ${post.date.toDateString()} • ${escapeHtml(post.readingTime)}
@@ -289,7 +296,7 @@ function renderPostCard(post) {
   `;
 }
 function openPost(post) {
-    window.location.hash = `post=${encodeURIComponent(post.filename)}`;
+    window.location.assign(`./posts/${encodeURIComponent(post.filename.replace(/\.md$/, ".html"))}`);
 }
 function handleRoute() {
     const hash = window.location.hash;
@@ -297,7 +304,7 @@ function handleRoute() {
         const filename = decodeURIComponent(hash.replace("#post=", ""));
         const post = normalizedPosts.find((p) => p.filename === filename);
         if (post) {
-            void renderPost(post);
+            window.location.replace(`./posts/${encodeURIComponent(post.filename.replace(/\.md$/, ".html"))}`);
             return;
         }
     }

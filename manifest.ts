@@ -359,5 +359,17 @@ export const posts: BlogPost[] = [
     excerpt: "A remote-desktop debugging case study traces login failures and lag through RDP redirects, encoder diagnostics, and wireless transmission failures.",
     readingTime: "26 min read",
     hash: "da2628fbc3165e2956c330cea23f5d2df9c106079d35b3dc71e6a0e63fd288c9"
+  },
+  {
+    title: "Codex Browser Bridge: Chrome Automation with MCP and Rust",
+    author: "Kitten",
+    filename: "post30.md",
+    tags: ["codex cli", "browser automation", "chrome extensions", "mcp", "rust", "performance"],
+    searchWords: ["codex browser bridge", "codex cli browser automation", "chrome extension mcp server", "chrome native messaging", "rust node benchmark", "selected tab sharing", "multiple mcp clients", "google colab automation"],
+    excerpt: "Connect Codex CLI to Chrome with an open-source MCP bridge: selected-tab sharing, approval controls, multiple clients and measured Rust versus Node tradeoffs.",
+    readingTime: "19 min read",
+    hash: "78f33eb2f497bc2b1ade2b88dda759644be9bac22ae85d84587f4ec69433d318",
+    date: new Date(2026, 11, 20, 12, 0, 0),
+    modifiedDate: new Date(2026, 11, 22, 21, 51, 27)
   }
 ];

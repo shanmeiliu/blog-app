@@ -4,6 +4,73 @@
 
 A lightweight **TypeScript + HTML + CSS personal blog** that uses **Markdown files** for content, supports **search**, **clickable tags**, and **post routing**, without using any front-end framework.
 
+## Static article pages and SEO
+
+The build generates a real HTML page for each manifest entry, such as
+`posts/post30.html`. Stable filenames keep URLs unchanged when a title changes.
+Article content, the homepage's article links, titles, descriptions, canonical
+URLs, Open Graph/Twitter metadata and BlogPosting JSON-LD are present in the
+initial HTML. Search and tag filters still run in the browser. Existing
+`#post=post30.md` links redirect in the browser with `location.replace` to the
+same article; this is a compatibility redirect, not a server-side HTTP 301.
+
+From this repository directory, using Node 24+:
+
+```bash
+npm ci --ignore-scripts
+npm test
+npm run build
+python3 -m http.server 8765 --bind 127.0.0.1
+```
+
+Open `http://127.0.0.1:8765/` or
+`http://127.0.0.1:8765/posts/post30.html`. Local preview intentionally retains
+the public canonical URLs. `site.config.json` records the verified public
+GitHub Pages base, including `/blog-app/`; update it and rebuild if hosting moves.
+
+The current GitHub Pages configuration serves `main` from the repository root.
+When publishing an approved change, include generated `index.html`, `posts/`,
+`assets/marked.js`, its license and `sitemap.xml` together with the source/assets they use.
+No Actions workflow or hosting setting was changed for this implementation.
+Do not edit generated article pages by hand; edit Markdown/manifest data and
+rebuild. Remove obsolete generated pages deliberately if a post is removed.
+
+`manifest.ts` and shipped `manifest.js` must stay in sync. The existing parent
+project's metadata generator may use an LLM; this static build does not call an
+API, regenerate metadata or change article Markdown. Its input is `manifest.js`.
+Build before previewing source changes, so the dedicated HTML pages exist.
+
+Pinned development dependencies are Marked 18.4.1 (no transitives) and Playwright
+1.65.2 with playwright-core 1.65.2. All three were over 14 days old when checked;
+the registry timestamps/integrities are in `dependency-review.json`.
+`npm audit` reported no known vulnerabilities at that check; this is not a
+guarantee of safety. Install scripts are disabled. No new browser was downloaded.
+The site serves Marked locally from the pinned package; existing Mermaid and
+Panzoom CDN scripts are unchanged. Markdown is trusted repository-authored
+content, not sanitized third-party input.
+
+For the opt-in disposable Chromium navigation check, using an existing compatible
+Playwright browser installation:
+
+```bash
+PLAYWRIGHT_BROWSERS_PATH=/path/to/playwright-browsers npm run test:browser
+```
+
+The browser check serves a local `/blog-app/` subpath and checks all article
+pages with JavaScript disabled, legacy routes, search, tags, reload, Back/Forward
+and relative image/data paths. CDN diagram libraries are stubbed, so this check
+does not establish Mermaid rendering or live deployment/indexing. Existing
+Google Search rankings are not measured. Full local results are in
+[the validation record](docs/seo-validation.md). See Google's
+[JavaScript SEO guidance](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics)
+for why crawlable URLs and initial HTML matter.
+
+The sitemap is generated at `sitemap.xml` with the homepage and article URLs.
+Submit the public URL in Search Console after deployment if desired. No
+submission or account/configuration changes are made here. Project-level
+`robots.txt` is not generated: robots rules belong at the host origin's root,
+which this GitHub Pages project does not control.
+
 
 
 ## 🗂 Project Structure
@@ -25,7 +92,7 @@ A lightweight **TypeScript + HTML + CSS personal blog** that uses **Markdown fil
 - **Markdown-based posts**: All blog content is written in `.md` files.  
 - **Search**: Filter posts by keywords as you type.  
 - **Clickable tags**: Filter posts by clicking tags. Handles multi-word tags.  
-- **Post routing**: Each post has a unique link via hash routing.  
+- **Post routing**: Dedicated HTML pages with compatibility redirects for old hash links.
 - **Thumbnails**: Default thumbnail if no image provided.  
 - **Pure TypeScript + HTML + CSS**: No framework required.
 
