@@ -336,16 +336,28 @@ export const posts = [
     hash: "209d6edc0ff1ea16d394dd2aa89257ffd835b5025005322b1ceb0782a1fb9923"
   },
   {
+    title: "Before the Signal: Getting a Remote Desktop Session Working",
+    author: "Kitten",
+    date: new Date(2026, 11, 24, 17, 58, 25),
+    modifiedDate: new Date(2026, 11, 24, 17, 58, 25),
+    filename: "post31.md",
+    tags: ["remote desktop","linux","rdp","gnome","troubleshooting"],
+    searchWords: ["gnome remote login","desktop sharing vs remote login","rdp server redirection","freerdp black screen","session already running","rdp authentication evidence"],
+    excerpt: "Part one of a remote desktop story: choosing between Desktop Sharing and Remote Login, following a redirect that carries no address, and telling two identical sessions apart.",
+    readingTime: "10 min read",
+    hash: "297455be9b8d7390d1b6e5fb75bffb8ea43cf14ba27c7f3ee9a3c9864992956c"
+  },
+  {
     title: "Finding the Signal: A Remote Desktop Debugging Story",
     author: "Kitten",
     date: new Date(2026, 11, 14, 17, 4, 54),
-    modifiedDate: new Date(2026, 11, 14, 17, 53, 45),
+    modifiedDate: new Date(2026, 11, 24, 17, 58, 25),
     filename: "post29.md",
     tags: ["remote desktop","linux","network troubleshooting","rdp","wifi"],
-    searchWords: ["gnome remote login","freerdp redirect","wireless packet loss","rdp latency","network diagnostics","wifi transmission failures"],
-    excerpt: "A remote-desktop debugging case study traces login failures and lag through RDP redirects, encoder diagnostics, and wireless transmission failures.",
-    readingTime: "26 min read",
-    hash: "da2628fbc3165e2956c330cea23f5d2df9c106079d35b3dc71e6a0e63fd288c9"
+    searchWords: ["wireless transmit failures","rdp latency","packet loss remote desktop","wifi rate control collapse","ethernet fixed the lag","network diagnostics"],
+    excerpt: "Six confident diagnoses for a laggy remote desktop, from video encoder to bandwidth, ending at wireless transmit counters — and the measurements taken after the cable went in.",
+    readingTime: "21 min read",
+    hash: "64fd0451d15f3acc5a2e0eb45c47635389405a33046aeeda9bb448b39a68a10c"
   },
   {
     title: "Codex Browser Bridge: Chrome Automation with MCP and Rust",
