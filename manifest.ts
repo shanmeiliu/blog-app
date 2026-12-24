@@ -358,7 +358,7 @@ export const posts: BlogPost[] = [
     searchWords: ["gnome remote login","desktop sharing vs remote login","rdp server redirection","freerdp black screen","session already running","rdp authentication evidence"],
     excerpt: "Part one of a remote desktop story: choosing between Desktop Sharing and Remote Login, following a redirect that carries no address, and telling two identical sessions apart.",
     readingTime: "10 min read",
-    hash: "297455be9b8d7390d1b6e5fb75bffb8ea43cf14ba27c7f3ee9a3c9864992956c"
+    hash: "70972ed5b45dcb8efe51c6c42740f629108863ea5514c55d778a7930adde26a3"
   },
   {
     title: "Finding the Signal: A Remote Desktop Debugging Story",
@@ -370,7 +370,7 @@ export const posts: BlogPost[] = [
     searchWords: ["wireless transmit failures","rdp latency","packet loss remote desktop","wifi rate control collapse","ethernet fixed the lag","network diagnostics"],
     excerpt: "Six confident diagnoses for a laggy remote desktop, from video encoder to bandwidth, ending at wireless transmit counters — and the measurements taken after the cable went in.",
     readingTime: "21 min read",
-    hash: "bb538273a1affde07e59c0c88e7fda56aaef1fd363f06deb668372b2f835942c"
+    hash: "56b9dd25c6af2f5fbbf61f2f67563d671b97a86570e5091cb26748b2c189e297"
   },
   {
     title: "Codex Browser Bridge: Chrome Automation with MCP and Rust",

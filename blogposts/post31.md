@@ -6,7 +6,7 @@ The setup is a home Mac reaching an office Linux desktop over a WireGuard-based 
 
 This part covers only the first half of that: reaching the desktop at all. The sharing mode, the black screen, the redirect that carries no address, duplicate sessions, and the prerequisites that turned out to matter. Every failure here had a configuration cause and a configuration fix.
 
-The second part, **Finding the Signal: A Remote Desktop Debugging Story**, covers what happened after the session worked: a long hunt for the cause of the lag, six wrong diagnoses, and a network cable.
+The second part, [**Finding the Signal: A Remote Desktop Debugging Story**](posts/post29.html), covers what happened after the session worked: a long hunt for the cause of the lag, six wrong diagnoses, and a network cable.
 
 > **The short version:** a locked desktop and an RDP redirect caused the first connection failures. The fixes in this part are unrelated to the lag in the next one, because the failures were different.
 
@@ -163,4 +163,4 @@ Two client options also do not do what their names suggest. `+glyph-cache` is **
 
 ---
 
-The session now worked. It was also slow, and that turned out to be a completely different problem with a completely different cause. That hunt is in **Finding the Signal: A Remote Desktop Debugging Story**.
+The session now worked. It was also slow, and that turned out to be a completely different problem with a completely different cause. That hunt is in [**Finding the Signal: A Remote Desktop Debugging Story**](posts/post29.html).
