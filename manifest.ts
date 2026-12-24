@@ -370,7 +370,7 @@ export const posts: BlogPost[] = [
     searchWords: ["wireless transmit failures","rdp latency","packet loss remote desktop","wifi rate control collapse","ethernet fixed the lag","network diagnostics"],
     excerpt: "Six confident diagnoses for a laggy remote desktop, from video encoder to bandwidth, ending at wireless transmit counters — and the measurements taken after the cable went in.",
     readingTime: "21 min read",
-    hash: "64fd0451d15f3acc5a2e0eb45c47635389405a33046aeeda9bb448b39a68a10c"
+    hash: "bb538273a1affde07e59c0c88e7fda56aaef1fd363f06deb668372b2f835942c"
   },
   {
     title: "Codex Browser Bridge: Chrome Automation with MCP and Rust",

@@ -4,7 +4,7 @@ The setup is a home Mac reaching an office Linux desktop over a WireGuard-based 
 
 Getting the session working at all was its own story, told in **Before the Signal: Getting a Remote Desktop Session Working** — a locked desktop, an RDP redirect, and duplicate sessions. This part begins once the session worked and was merely slow. It took a week, and almost none of that went on configuration. It went on diagnosis, and most of my diagnoses were wrong.
 
-This is a record of the whole arc, because the wrong turns were more instructive than the fix. Several were wrong in ways that generalize: inspecting the wrong process, trusting an initialization log, confirming a hypothesis with a tool that cannot report on it, drawing a valid inference from an irrelevant measurement, and writing a premature conclusion into a document where it then shaped everything that followed.
+This is a record of that search, because the wrong turns were more instructive than the fix. Several were wrong in ways that generalize: inspecting the wrong process, trusting an initialization log, confirming a hypothesis with a tool that cannot report on it, drawing a valid inference from an irrelevant measurement, and writing a premature conclusion into a document where it then shaped everything that followed.
 
 Specifics are tied to GNOME's remote desktop stack, FreeRDP, and Linux Wi-Fi drivers. The diagnostic failure modes are not.
 
